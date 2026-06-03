@@ -13,6 +13,8 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon" />
 
     <script type="module" src="../capacitorBLE.js"></script>
+    <script type="module" src="../capacitorUSBSerial.js"></script>
+    <script type="module" src="../cocubeSerial.js"></script>
     <script>
         // 语言检测
         const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
@@ -853,7 +855,7 @@
             bleSerial = window.parent.bleSerial;
         } else if (typeof window.Capacitor !== 'undefined') {
             console.log('Creating new CapacitorBLESerial instance');
-            bleSerial = new window.CapacitorBLESerial();
+            bleSerial = new (window.CapacitorCoCubeSerial || window.CapacitorBLESerial)();
         }
 
         // UI 元素

@@ -9,6 +9,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(UsbSerialPlugin.class);
         super.onCreate(savedInstanceState);
 
         // 判断设备类型

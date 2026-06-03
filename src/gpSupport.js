@@ -1221,9 +1221,33 @@ function hasWebSerial() {
 }
 
 function hasWebBluetooth() {
-	let ret = (typeof navigator.bluetooth != 'undefined' || window.Capacitor.Plugins.BluetoothLe)
-	ret = Boolean(ret);
-	return ret;
+	return Boolean(typeof navigator.bluetooth != 'undefined' || window.Capacitor?.Plugins?.BluetoothLe);
+}
+
+function getCapacitorUSBSerialPlugin() {
+	if (window.CapacitorUSBSerialPlugin) return window.CapacitorUSBSerialPlugin;
+	if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.UsbSerial) {
+		return window.Capacitor.Plugins.UsbSerial;
+	}
+	return null;
+}
+
+function hasCapacitorUSBSerial() {
+	return Boolean(getCapacitorUSBSerialPlugin());
+}
+
+function ensureCapacitorCoCubeSerial(callback) {
+	if (window.CapacitorCoCubeSerial) {
+		callback();
+		return;
+	}
+
+	Promise.all([
+		import('./capacitorUSBSerial.js'),
+		import('./cocubeSerial.js')
+	]).then(callback).catch(function (error) {
+		console.error('[CoCube USB] failed to load USB serial modules:', error);
+	});
 }
 
 function webBluetoothConnected() {
@@ -1304,6 +1328,7 @@ function webSerialWrite(data) {
 // Variables used by Chromebook App Serial (chrome.serial API)
 
 GP_serialPortNames = [];
+GP_serialPortDeviceMap = {};
 GP_serialPortID = -1;
 GP_serialInputBuffers = [];  // a list of Uint8 arrays
 GP_serialPortListenersAdded = false;
@@ -1316,14 +1341,40 @@ function GP_getSerialPorts() {
 	// The caller should call this, wait a bit, then read GP_serialPortNames.
 
 	function listPorts(ports) {
-		GP_serialPortNames = [];
 		for (var i = 0; i < ports.length; i++) {
 			if (!ports[i].path.startsWith('/dev/ttyMSM')) {
 				GP_serialPortNames.push(toUTF8Array(ports[i].path));
 			}
 		}
 	}
+
+	function deviceLabel(device) {
+		var name = device.productName || device.manufacturerName || device.deviceName || 'USB Serial';
+		var vendor = Number(device.vendorId || 0).toString(16).padStart(4, '0').toUpperCase();
+		var product = Number(device.productId || 0).toString(16).padStart(4, '0').toUpperCase();
+		return 'USB: ' + name + ' (' + vendor + ':' + product + ')';
+	}
+
+	function listCapacitorUSBSerialPorts(result) {
+		var devices = (result && result.devices) || [];
+		for (var i = 0; i < devices.length; i++) {
+			var label = deviceLabel(devices[i]);
+			if (GP_serialPortDeviceMap[label]) label += ' #' + (i + 1);
+			GP_serialPortDeviceMap[label] = devices[i];
+			GP_serialPortNames.push(toUTF8Array(label));
+		}
+	}
+
+	GP_serialPortNames = [];
+	GP_serialPortDeviceMap = {};
 	if (hasChromeSerial()) chrome.serial.getDevices(listPorts);
+	if (hasCapacitorUSBSerial()) {
+		getCapacitorUSBSerialPlugin().listDevices()
+			.then(listCapacitorUSBSerialPorts)
+			.catch(function (error) {
+				console.error('[CoCube USB] failed to list USB serial ports:', error);
+			});
+	}
 }
 
 function GP_openSerialPort(id, path, baud) {
@@ -1352,8 +1403,15 @@ function GP_openSerialPort(id, path, baud) {
 		}
 	}
 	if (GP.boardie.isOpen) { return 1; }
-	if (hasWebBluetooth() && (path == 'webBLE')) {
-		bleSerial.connect();
+	if (hasCapacitorUSBSerial() && ((path == 'webserial') || GP_serialPortDeviceMap[path])) {
+		ensureCapacitorCoCubeSerial(function () {
+			if (!(window.bleSerial instanceof window.CapacitorCoCubeSerial)) {
+				window.bleSerial = new window.CapacitorCoCubeSerial();
+			}
+			window.bleSerial.connect({ transport: 'usb', device: GP_serialPortDeviceMap[path] });
+		});
+	} else if (hasWebBluetooth() && (path == 'webBLE')) {
+		bleSerial.connect({ transport: 'ble' });
 	} else if (hasWebSerial()) {
 		webSerialConnect();
 	} else if (hasChromeSerial()) {
@@ -1431,6 +1489,8 @@ function GP_writeSerialPort(data) {
 async function GP_setSerialPortDTR(flag) {
 	if (GP.boardie_IsOpen) {
 		return; // do nothing
+	} else if (webBluetoothConnected() && bleSerial.setDTR) {
+		await bleSerial.setDTR(flag).catch(() => { });
 	} else if (hasWebSerial()) {
 		if (!GP_webSerialPort) return; // port not open
 		await GP_webSerialPort.setSignals({ dtr: flag, dataTerminalReady: flag }).catch(() => { });
@@ -1444,6 +1504,8 @@ async function GP_setSerialPortDTR(flag) {
 async function GP_setSerialPortRTS(flag) {
 	if (GP.boardie_IsOpen) {
 		return; // do nothing
+	} else if (webBluetoothConnected() && bleSerial.setRTS) {
+		await bleSerial.setRTS(flag).catch(() => { });
 	} else if (hasWebSerial()) {
 		if (!GP_webSerialPort) return; // port not open
 		await GP_webSerialPort.setSignals({ rts: flag, requestToSend: flag }).catch(() => { });
@@ -1455,7 +1517,10 @@ async function GP_setSerialPortRTS(flag) {
 }
 
 async function GP_setSerialPortDTRandRTS(dtrFlag, rtsFlag) {
-	if (hasWebSerial()) {
+	if (webBluetoothConnected() && bleSerial.setDTR && bleSerial.setRTS) {
+		await bleSerial.setDTR(dtrFlag).catch(() => { });
+		await bleSerial.setRTS(rtsFlag).catch(() => { });
+	} else if (hasWebSerial()) {
 		if (!GP_webSerialPort) return; // port not open
 		await GP_webSerialPort.setSignals(
 			{ dtr: dtrFlag, dataTerminalReady: dtrFlag, rts: rtsFlag, requestToSend: rtsFlag }
@@ -1560,7 +1625,9 @@ class NimBLESerial {
 if (typeof window.Capacitor !== 'undefined') {
 	// trick to load capacitor ble
 	const _lazyloadSerial = function () {
-		if (window.CapacitorBLESerial) {
+		if (window.CapacitorCoCubeSerial) {
+			window.bleSerial = new window.CapacitorCoCubeSerial();
+		} else if (window.CapacitorBLESerial) {
 			window.bleSerial = new window.CapacitorBLESerial();
 		} else {
 			setTimeout(_lazyloadSerial, 1000)

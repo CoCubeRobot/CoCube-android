@@ -13,6 +13,8 @@
     <link rel="icon" href="favicon.ico" type="image/x-icon" />
 
     <script type="module" src="../capacitorBLE.js"></script>
+    <script type="module" src="../capacitorUSBSerial.js"></script>
+    <script type="module" src="../cocubeSerial.js"></script>
     <script>
         const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
         const isZh = lang.startsWith('zh');
@@ -274,7 +276,7 @@
         if (window.parent && window.parent.bleSerial) {
             bleSerial = window.parent.bleSerial;
         } else if (typeof window.Capacitor !== 'undefined') {
-            bleSerial = new window.CapacitorBLESerial();
+            bleSerial = new (window.CapacitorCoCubeSerial || window.CapacitorBLESerial)();
         }
 
         // ---- DOM ----

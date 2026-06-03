@@ -31,7 +31,9 @@ export default defineConfig({
         'gp_wasm.js',
         'gp_wasm.wasm',
         'gp_wasm.data',
-        'modalNavigator.js'
+        'modalNavigator.js',
+        'capacitorUSBSerial.js',
+        'cocubeSerial.js'
       ];
       
       files.forEach(file => {
