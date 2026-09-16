@@ -1,7 +1,7 @@
 // MicroBlocks Service Worker to support offline operation
 // See https://serviceworke.rs/strategy-cache-and-update_service-worker_doc.html
 
-var cacheName = 'MicroBlocks';
+var cacheName = 'MicroBlocks-CoCube-1.8.0';
 
 var filesToCache = [
   './microblocks.html',
@@ -34,7 +34,7 @@ self.addEventListener('install', function(e) {
     })
   );
   self.skipWaiting(); // make this become the active service worker
-  console.log("service worker installed v01");
+  console.log("service worker installed CoCube 1.8.0");
 });
 
 self.addEventListener('fetch', function(evt) {

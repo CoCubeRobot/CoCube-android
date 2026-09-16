@@ -17,6 +17,7 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.hoho.android.usbserial.driver.CdcAcmSerialDriver;
 import com.hoho.android.usbserial.driver.Ch34xSerialDriver;
 import com.hoho.android.usbserial.driver.ProbeTable;
 import com.hoho.android.usbserial.driver.UsbSerialDriver;
@@ -38,6 +39,7 @@ public class UsbSerialPlugin extends Plugin {
     private static final String ACTION_USB_PERMISSION = "com.cocuberobot.mb.USB_PERMISSION";
     private static final int READ_WAIT_MILLIS = 0;
     private static final int WRITE_WAIT_MILLIS = 2000;
+    private static final boolean DEBUG_IO = false;
 
     private UsbManager usbManager;
     private UsbSerialProber usbSerialProber;
@@ -47,6 +49,9 @@ public class UsbSerialPlugin extends Plugin {
     private SerialInputOutputManager ioManager;
     private PluginCall permissionCall;
     private UsbDevice permissionDevice;
+    private int writeCount;
+    private int readCount;
+    private boolean closing;
 
     private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
         @Override
@@ -69,6 +74,7 @@ public class UsbSerialPlugin extends Plugin {
         usbManager = (UsbManager) getContext().getSystemService(Context.USB_SERVICE);
         ProbeTable probeTable = UsbSerialProber.getDefaultProbeTable();
         probeTable.addProduct(0x1A86, 0x7522, Ch34xSerialDriver.class);
+        probeTable.addProduct(0x303A, 0x1001, CdcAcmSerialDriver.class);
         usbSerialProber = new UsbSerialProber(probeTable);
 
         IntentFilter filter = new IntentFilter();
@@ -129,6 +135,11 @@ public class UsbSerialPlugin extends Plugin {
         result.put("rawDeviceCount", rawDeviceCount);
         result.put("devices", devices);
         result.put("unsupportedDevices", unsupportedDevices);
+        if (DEBUG_IO) {
+            Log.i(TAG, "listDevices serial=" + devices.length()
+                + " unsupported=" + unsupportedDevices.length()
+                + " raw=" + rawDeviceCount);
+        }
         call.resolve(result);
     }
 
@@ -198,6 +209,14 @@ public class UsbSerialPlugin extends Plugin {
         int parity = call.getInt("parity", UsbSerialPort.PARITY_NONE);
 
         closeInternal();
+        if (DEBUG_IO) {
+            Log.i(TAG, "open device=" + device.getDeviceName()
+                + " vid=0x" + Integer.toHexString(device.getVendorId())
+                + " pid=0x" + Integer.toHexString(device.getProductId())
+                + " port=" + portIndex
+                + " baud=" + baudRate
+                + " driver=" + driver.getClass().getSimpleName());
+        }
 
         connection = usbManager.openDevice(device);
         if (connection == null) {
@@ -209,15 +228,21 @@ public class UsbSerialPlugin extends Plugin {
         try {
             serialPort.open(connection);
             serialPort.setParameters(baudRate, dataBits, stopBits, parity);
-            serialPort.setDTR(true);
-            serialPort.setRTS(true);
+            serialPort.setDTR(false);
+            serialPort.setRTS(false);
             currentDevice = device;
+            writeCount = 0;
+            readCount = 0;
+            closing = false;
             startIoManager();
 
             JSObject result = new JSObject();
             result.put("opened", true);
             result.put("deviceId", String.valueOf(device.getDeviceId()));
             result.put("deviceName", device.getDeviceName());
+            if (DEBUG_IO) {
+                Log.i(TAG, "open ok deviceId=" + device.getDeviceId());
+            }
             call.resolve(result);
         } catch (Exception e) {
             closeInternal();
@@ -242,6 +267,10 @@ public class UsbSerialPlugin extends Plugin {
         try {
             byte[] bytes = jsonArrayToBytes(data);
             serialPort.write(bytes, WRITE_WAIT_MILLIS);
+            writeCount++;
+            if (shouldLogPacket(writeCount)) {
+                Log.i(TAG, "write #" + writeCount + " len=" + bytes.length + " data=" + previewBytes(bytes));
+            }
             JSObject result = new JSObject();
             result.put("bytesWritten", bytes.length);
             call.resolve(result);
@@ -296,6 +325,9 @@ public class UsbSerialPlugin extends Plugin {
             } else {
                 serialPort.setRTS(value);
             }
+            if (DEBUG_IO) {
+                Log.i(TAG, (dtr ? "setDTR " : "setRTS ") + value);
+            }
             call.resolve();
         } catch (IOException e) {
             call.reject("Unable to set USB serial control signal: " + e.getMessage(), e);
@@ -310,6 +342,10 @@ public class UsbSerialPlugin extends Plugin {
         ioManager = new SerialInputOutputManager(serialPort, new SerialInputOutputManager.Listener() {
             @Override
             public void onNewData(byte[] data) {
+                readCount++;
+                if (shouldLogPacket(readCount)) {
+                    Log.i(TAG, "read #" + readCount + " len=" + data.length + " data=" + previewBytes(data));
+                }
                 JSObject event = new JSObject();
                 event.put("data", bytesToJSArray(data));
                 notifyListeners("usbSerialData", event);
@@ -317,10 +353,15 @@ public class UsbSerialPlugin extends Plugin {
 
             @Override
             public void onRunError(Exception e) {
+                if (closing) {
+                    return;
+                }
                 Log.e(TAG, "USB serial IO error", e);
+                closeInternal();
                 JSObject event = new JSObject();
                 event.put("message", e.getMessage());
                 notifyListeners("usbSerialError", event);
+                notifyListeners("usbSerialDisconnected", new JSObject());
             }
         });
         ioManager.setReadTimeout(READ_WAIT_MILLIS);
@@ -328,6 +369,11 @@ public class UsbSerialPlugin extends Plugin {
     }
 
     private void closeInternal() {
+        closing = true;
+        if (DEBUG_IO && (serialPort != null || connection != null)) {
+            Log.i(TAG, "close");
+        }
+
         if (ioManager != null) {
             ioManager.stop();
             ioManager = null;
@@ -414,5 +460,28 @@ public class UsbSerialPlugin extends Plugin {
             result.put(datum & 0xFF);
         }
         return result;
+    }
+
+    private boolean shouldLogPacket(int count) {
+        return DEBUG_IO && (count <= 30 || count % 200 == 0);
+    }
+
+    private String previewBytes(byte[] data) {
+        int count = Math.min(data.length, 16);
+        StringBuilder builder = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) {
+                builder.append(' ');
+            }
+            int value = data[i] & 0xFF;
+            if (value < 0x10) {
+                builder.append('0');
+            }
+            builder.append(Integer.toHexString(value));
+        }
+        if (data.length > count) {
+            builder.append(" ...");
+        }
+        return builder.toString();
     }
 }

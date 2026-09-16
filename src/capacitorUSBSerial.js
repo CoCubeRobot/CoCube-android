@@ -20,7 +20,7 @@ class CapacitorUSBSerial {
         this.connected = false;
         this.device = null;
         this.listenersAdded = false;
-        this.writeQueue = Promise.resolve();
+        this.ioQueue = Promise.resolve();
         this.usbSerial = UsbSerial;
     }
 
@@ -42,6 +42,8 @@ class CapacitorUSBSerial {
 
         await this.usbSerial.addListener('usbSerialError', (event) => {
             console.error('USB serial error:', event.message || event);
+            this.connected = false;
+            this.device = null;
         });
 
         this.listenersAdded = true;
@@ -58,7 +60,7 @@ class CapacitorUSBSerial {
         await this.usbSerial.requestPermission({ deviceId: selectedDevice.deviceId });
         await this.usbSerial.open({
             deviceId: selectedDevice.deviceId,
-            baudRate: 115200,
+            baudRate: options.baudRate || 115200,
             dataBits: 8,
             stopBits: 1,
             parity: 0
@@ -66,10 +68,12 @@ class CapacitorUSBSerial {
 
         this.device = selectedDevice;
         this.connected = true;
+        this.ioQueue = Promise.resolve();
     }
 
     async disconnect() {
         try {
+            await this.ioQueue.catch(() => {});
             await this.usbSerial.close();
         } catch (error) {
             console.error('USB serial disconnect error:', error);
@@ -86,7 +90,8 @@ class CapacitorUSBSerial {
         if (!this.connected || !data) return 0;
 
         const bytes = Array.from(data);
-        this.writeQueue = this.writeQueue
+        this.ioQueue = this.ioQueue
+            .catch(() => {})
             .then(() => this.usbSerial.write({ data: bytes }))
             .catch((error) => {
                 console.error('USB serial write error:', error);
@@ -98,12 +103,23 @@ class CapacitorUSBSerial {
 
     async setDTR(value) {
         if (!this.connected) return;
-        await this.usbSerial.setDTR({ value: Boolean(value) });
+        await this.enqueueControlSignal(() => this.usbSerial.setDTR({ value: Boolean(value) }));
     }
 
     async setRTS(value) {
         if (!this.connected) return;
-        await this.usbSerial.setRTS({ value: Boolean(value) });
+        await this.enqueueControlSignal(() => this.usbSerial.setRTS({ value: Boolean(value) }));
+    }
+
+    enqueueControlSignal(action) {
+        this.ioQueue = this.ioQueue
+            .catch(() => {})
+            .then(action)
+            .catch((error) => {
+                console.error('USB serial control signal error:', error);
+                this.connected = false;
+            });
+        return this.ioQueue;
     }
 
     async selectDevice(preferredDevice) {

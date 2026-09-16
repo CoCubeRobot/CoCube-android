@@ -1,10 +1,12 @@
-class CapacitorCoCubeSerial {
+export class CapacitorCoCubeSerial {
     constructor() {
         this.transport = null;
         this.feature_SerialInputBuffers = [];
+        this.disconnectPromise = Promise.resolve();
     }
 
     async connect(options = {}) {
+        await this.disconnectPromise.catch(() => {});
         if (this.isConnected()) return;
 
         if (options.transport === 'usb') {
@@ -28,15 +30,15 @@ class CapacitorCoCubeSerial {
         }
     }
 
-    async disconnect() {
-        if (!this.transport) {
-            this.feature_SerialInputBuffers = [];
-            return;
-        }
-
-        await this.transport.disconnect();
+    disconnect() {
+        const transport = this.transport;
         this.transport = null;
         this.feature_SerialInputBuffers = [];
+
+        this.disconnectPromise = this.disconnectPromise
+            .catch(() => {})
+            .then(() => transport ? transport.disconnect() : undefined);
+        return this.disconnectPromise;
     }
 
     isConnected() {
@@ -91,4 +93,6 @@ class CapacitorCoCubeSerial {
     }
 }
 
-window.CapacitorCoCubeSerial = CapacitorCoCubeSerial;
+if (typeof window !== 'undefined') {
+    window.CapacitorCoCubeSerial = CapacitorCoCubeSerial;
+}

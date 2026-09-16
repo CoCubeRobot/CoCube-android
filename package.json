@@ -1,6 +1,6 @@
 {
   "name": "microblocks-app",
-  "version": "1.0.0",
+  "version": "1.8.0",
   "description": "microblocks binding for tablet",
   "type": "module",
   "keywords": [
@@ -10,8 +10,10 @@
   ],
   "scripts": {
     "start": "vite",
-    "prebuild": "cp /Users/mac/Documents/pjlab/cocube/mb_official/smallvm_mobile/chromeApp/webapp/gp_wasm.{data,js,wasm} ./src/ && cp -r /Users/mac/Documents/pjlab/cocube/mb_official/smallvm_mobile/chromeApp/webapp/boardie src",
+    "sync:smallvm": "node scripts/sync-smallvm-assets.mjs",
+    "prebuild": "npm run sync:smallvm",
     "build": "vite build",
+    "test": "node --test test/*.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

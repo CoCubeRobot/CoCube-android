@@ -1408,7 +1408,7 @@ function GP_openSerialPort(id, path, baud) {
 			if (!(window.bleSerial instanceof window.CapacitorCoCubeSerial)) {
 				window.bleSerial = new window.CapacitorCoCubeSerial();
 			}
-			window.bleSerial.connect({ transport: 'usb', device: GP_serialPortDeviceMap[path] });
+				window.bleSerial.connect({ transport: 'usb', device: GP_serialPortDeviceMap[path], baudRate: baud });
 		});
 	} else if (hasWebBluetooth() && (path == 'webBLE')) {
 		bleSerial.connect({ transport: 'ble' });
@@ -1658,6 +1658,16 @@ async function GP_ReadFile(ext) {
 			};
 			reader.readAsArrayBuffer(file);
 		});
+	}
+
+	if (window.CoCubeFilePicker && window.CoCubeFilePicker.hasNativeFilePicker()) {
+		try {
+			const file = await window.CoCubeFilePicker.openNativeFile(ext);
+			if (file) GP.droppedFiles.push({ name: toUTF8Array(file.name), contents: file.contents });
+			return;
+		} catch (error) {
+			console.error('Native file picker failed:', error);
+		}
 	}
 
 	if (hasChromeFilesystem()) {
