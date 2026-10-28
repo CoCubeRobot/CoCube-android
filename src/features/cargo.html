@@ -17,7 +17,7 @@
     <script type="module" src="../cocubeSerial.js"></script>
     <script>
         // 语言检测
-        const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+        const lang = (localStorage.getItem('cocube-ui-locale') || navigator.language || navigator.userLanguage || 'en').toLowerCase();
         const isZh = lang.startsWith('zh');
 
         // 翻译文本

@@ -23,6 +23,10 @@ export async function openNativeFile(extension) {
     };
 }
 
+export async function saveNativeFile(name, text) {
+    return window.Capacitor.Plugins.CoCubeFilePicker.saveFile({ name, text });
+}
+
 if (typeof window !== 'undefined') {
-    window.CoCubeFilePicker = { hasNativeFilePicker, openNativeFile };
+    window.CoCubeFilePicker = { hasNativeFilePicker, openNativeFile, saveNativeFile };
 }

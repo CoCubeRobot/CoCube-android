@@ -7,8 +7,8 @@ android {
         applicationId "com.cocuberobot.mb"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 22
-        versionName "1.8.0"
+        versionCode 25
+        versionName "1.9.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -17,6 +17,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            applicationIdSuffix ".icon.debug"
+            versionNameSuffix "-icon-debug"
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'

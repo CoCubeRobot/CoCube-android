@@ -16,7 +16,7 @@
     <script type="module" src="../capacitorUSBSerial.js"></script>
     <script type="module" src="../cocubeSerial.js"></script>
     <script>
-        const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+        const lang = (localStorage.getItem('cocube-ui-locale') || navigator.language || navigator.userLanguage || 'en').toLowerCase();
         const isZh = lang.startsWith('zh');
 
         const i18n = {

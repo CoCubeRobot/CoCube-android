@@ -253,10 +253,12 @@
 	<script type="module" src="capacitorFilePicker.js"></script>
 	<script type="text/javascript" src="emModule.js"></script>
 	<script type="text/javascript" src="gpSupport.js"></script>
+	<script>window.onload = null;</script>
 	<script type="text/javascript" src="microblocksCN.js"></script>
 	<script type="text/javascript" src="FileSaver.js"></script>
 	<script type="text/javascript" src="gp_wasm.js"></script>
 	<script type="module" src="./appload.js"></script>
+	<script type="module" src="./androidEditorSwitch.js"></script>
 	<script>
 		// 如果用户选择不使用 CoCube，隐藏"更多功能"按钮
 		(function () {
@@ -344,6 +346,7 @@
 
 		// 监听 Android 返回按钮事件
 		App.addListener('backButton', async ({ canGoBack }) => {
+			if (window.CoCubeAndroid?.iconActive()) return;
 			// 检查是否有模态窗口打开
 			if (window.modalNavigator && window.modalNavigator.isModalOpen()) {
 				// 使用分级返回（先返回上一页，没有历史时关闭模态窗口）

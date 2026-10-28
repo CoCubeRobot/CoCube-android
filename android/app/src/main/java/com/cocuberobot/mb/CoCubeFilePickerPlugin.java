@@ -21,6 +21,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 @CapacitorPlugin(name = "CoCubeFilePicker")
 public class CoCubeFilePickerPlugin extends Plugin {
@@ -44,6 +46,7 @@ public class CoCubeFilePickerPlugin extends Plugin {
 
     @ActivityCallback
     public void handleOpenFile(PluginCall call, ActivityResult activityResult) {
+        if (call == null) return;
         Intent resultData = activityResult.getData();
         if (activityResult.getResultCode() != Activity.RESULT_OK || resultData == null || resultData.getData() == null) {
             JSObject result = new JSObject();
@@ -61,6 +64,36 @@ public class CoCubeFilePickerPlugin extends Plugin {
             call.resolve(result);
         } catch (IOException error) {
             call.reject("Unable to read selected file", error);
+        }
+    }
+
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        // MicroBlocks uses .ubp/.ubl; text/plain makes DocumentsUI append .txt.
+        intent.setType("application/octet-stream");
+        intent.putExtra(Intent.EXTRA_TITLE, call.getString("name", "untitled.ubp"));
+        startActivityForResult(call, intent, "handleSaveFile");
+    }
+
+    @ActivityCallback
+    public void handleSaveFile(PluginCall call, ActivityResult activityResult) {
+        if (call == null) return;
+        Intent resultData = activityResult.getData();
+        JSObject result = new JSObject();
+        if (activityResult.getResultCode() != Activity.RESULT_OK || resultData == null || resultData.getData() == null) {
+            result.put("cancelled", true);
+            call.resolve(result);
+            return;
+        }
+        try (OutputStream output = getContext().getContentResolver().openOutputStream(resultData.getData(), "wt")) {
+            if (output == null) throw new IOException("Selected document cannot be opened");
+            output.write(call.getString("text", "").getBytes(StandardCharsets.UTF_8));
+            result.put("cancelled", false);
+            call.resolve(result);
+        } catch (IOException error) {
+            call.reject("Unable to save selected file", error);
         }
     }
 

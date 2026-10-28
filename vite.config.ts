@@ -2,6 +2,11 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 import fs from 'fs';
 
+const pages = ['index', 'icon', 'blocks', 'features'];
+for (const name of fs.readdirSync(resolve(__dirname, 'src/features'))) {
+  if (name.endsWith('.html')) pages.push(`features/${name.slice(0, -5)}`);
+}
+
 export default defineConfig({
   root: './src',
   build: {
@@ -9,84 +14,22 @@ export default defineConfig({
     minify: false,
     emptyOutDir: true,
     rollupOptions: {
-      input: {
-        main: './src/index.html',
-        features: './src/features.html',
-        soccer: './src/features/soccer.html',
-        cargo: './src/features/cargo.html',
-        track: './src/features/track.html'
-      }
+      input: Object.fromEntries(pages.map(page => [page, resolve(__dirname, `src/${page}.html`)]))
     }
   },
   plugins: [{
-    name: 'copy-files',
+    name: 'copy-upstream-assets',
     writeBundle() {
-
-      const files = [
-        'capacitorBLE.js',
-        'emModule.js',
-        'gpSupport.js',
-        'microblocksCN.js',
-        'FileSaver.js',
-        'gp_wasm.js',
-        'gp_wasm.wasm',
-        'gp_wasm.data',
-        'modalNavigator.js',
-        'capacitorUSBSerial.js',
-        'cocubeSerial.js'
-      ];
-      
-      files.forEach(file => {
-        try {
-          fs.copyFileSync(
-            resolve(__dirname, `src/${file}`),
-            resolve(__dirname, `dist/${file}`)
-          );
-          console.log(`Copied: ${file}`);
-        } catch (err) {
-          console.error(`Error copying ${file}:`, err);
-        }
+      // Classic upstream scripts share globals and must retain their load order.
+      for (const name of ['manifest.json', 'favicon.ico', 'emModule.js', 'gpSupport.js', 'microblocksCN.js', 'FileSaver.js', 'gp_wasm.js', 'gp_wasm.wasm', 'gp_wasm.data']) {
+        fs.copyFileSync(resolve(__dirname, 'src', name), resolve(__dirname, 'dist', name));
+      }
+      fs.cpSync(resolve(__dirname, 'src/js-editor'), resolve(__dirname, 'dist/js-editor'), { recursive: true });
+      fs.cpSync(resolve(__dirname, 'src/boardie'), resolve(__dirname, 'dist/boardie'), { recursive: true });
+      fs.cpSync(resolve(__dirname, 'src/features'), resolve(__dirname, 'dist/features'), {
+        recursive: true,
+        filter: path => !path.endsWith('.html')
       });
-
-      function copyDir(src, dest) {
-        if (!fs.existsSync(dest)) {
-          fs.mkdirSync(dest, { recursive: true });
-        }
-
-        const entries = fs.readdirSync(src, { withFileTypes: true });
-
-        for (const entry of entries) {
-          const srcPath = resolve(src, entry.name);
-          const destPath = resolve(dest, entry.name);
-
-          if (entry.isDirectory()) {
-            copyDir(srcPath, destPath);
-          } else {
-            fs.copyFileSync(srcPath, destPath);
-            console.log(`Copied: ${entry.name}`);
-          }
-        }
-      }
-
-      // copy boardie directory
-      const srcBoardieDir = resolve(__dirname, 'src/boardie');
-      const destBoardieDir = resolve(__dirname, 'dist/boardie');
-      try {
-        copyDir(srcBoardieDir, destBoardieDir);
-        console.log('Boardie directory copied successfully');
-      } catch (err) {
-        console.error('Error copying boardie directory:', err);
-      }
-
-      // copy features directory
-      const srcFeaturesDir = resolve(__dirname, 'src/features');
-      const destFeaturesDir = resolve(__dirname, 'dist/features');
-      try {
-        copyDir(srcFeaturesDir, destFeaturesDir);
-        console.log('Features directory copied successfully');
-      } catch (err) {
-        console.error('Error copying features directory:', err);
-      }
     }
   }]
 });

@@ -1,5 +1,8 @@
 import { registerPlugin } from '@capacitor/core';
 import './css/capacitorBLE.css';
+import { SerialChannel } from './serialChannel.js';
+import { SerialWriteQueue } from './serialWriteQueue.js';
+import { selectionCancelled } from './selectionCancelled.js';
 
 const UsbSerial = registerPlugin('UsbSerial');
 window.CapacitorUSBSerialPlugin = UsbSerial;
@@ -13,38 +16,40 @@ const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({
     "'": '&#39;'
 })[char]);
 
-class CapacitorUSBSerial {
+class CapacitorUSBSerial extends SerialChannel {
     feature_SerialInputBuffers = [];
 
     constructor() {
+        super();
         this.connected = false;
         this.device = null;
         this.listenersAdded = false;
         this.ioQueue = Promise.resolve();
         this.usbSerial = UsbSerial;
+        this.listenerHandles = [];
+        this.writeQueue = null;
     }
 
     async initialize() {
         if (this.listenersAdded) return;
 
-        await this.usbSerial.addListener('usbSerialData', (event) => {
+        this.listenerHandles.push(await this.usbSerial.addListener('usbSerialData', (event) => {
             const value = new Uint8Array(event.data || []);
-            if (window.GP_serialInputBuffers) {
-                window.GP_serialInputBuffers.push(value);
-            }
-            this.feature_SerialInputBuffers.push(value);
-        });
+            this.receive(value);
+        }));
 
-        await this.usbSerial.addListener('usbSerialDisconnected', () => {
+        this.listenerHandles.push(await this.usbSerial.addListener('usbSerialDisconnected', () => {
             this.connected = false;
             this.device = null;
-        });
+            this.stateChanged();
+        }));
 
-        await this.usbSerial.addListener('usbSerialError', (event) => {
+        this.listenerHandles.push(await this.usbSerial.addListener('usbSerialError', (event) => {
             console.error('USB serial error:', event.message || event);
             this.connected = false;
             this.device = null;
-        });
+            this.stateChanged();
+        }));
 
         this.listenersAdded = true;
     }
@@ -69,10 +74,16 @@ class CapacitorUSBSerial {
         this.device = selectedDevice;
         this.connected = true;
         this.ioQueue = Promise.resolve();
+        this.writeQueue = new SerialWriteQueue(
+            bytes => this.usbSerial.write({ data: Array.from(bytes) }),
+            error => { this.connected = false; this.device = null; this.stateChanged(error); }
+        );
+        this.stateChanged();
     }
 
     async disconnect() {
         try {
+            await this.writeQueue?.close().catch(() => {});
             await this.ioQueue.catch(() => {});
             await this.usbSerial.close();
         } catch (error) {
@@ -80,25 +91,23 @@ class CapacitorUSBSerial {
         }
         this.device = null;
         this.connected = false;
+        this.feature_SerialInputBuffers = [];
+        for (const handle of this.listenerHandles.splice(0)) await handle.remove();
+        this.listenersAdded = false;
+        this.stateChanged();
     }
+
+    drain() { return this.writeQueue?.drain() ?? Promise.resolve(); }
+
+    cancelPendingConnect() { this.cancelDeviceSelection?.(); }
 
     isConnected() {
         return this.connected;
     }
 
     write_data(data) {
-        if (!this.connected || !data) return 0;
-
-        const bytes = Array.from(data);
-        this.ioQueue = this.ioQueue
-            .catch(() => {})
-            .then(() => this.usbSerial.write({ data: bytes }))
-            .catch((error) => {
-                console.error('USB serial write error:', error);
-                this.connected = false;
-            });
-
-        return data.length;
+        if (!this.connected) return 0;
+        return this.writeQueue?.write(data) ?? 0;
     }
 
     async setDTR(value) {
@@ -114,7 +123,7 @@ class CapacitorUSBSerial {
     enqueueControlSignal(action) {
         this.ioQueue = this.ioQueue
             .catch(() => {})
-            .then(action)
+            .then(async () => { await this.drain(); await action(); })
             .catch((error) => {
                 console.error('USB serial control signal error:', error);
                 this.connected = false;
@@ -151,7 +160,7 @@ class CapacitorUSBSerial {
         const dialog = document.createElement('div');
         dialog.className = 'ble-device-dialog';
 
-        const lang = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+        const lang = (window.GetText?.currentLocale || navigator.language || navigator.userLanguage || 'en').toLowerCase();
         const isZh = lang.startsWith('zh');
         const title = isZh ? '选择 USB 串口设备' : 'Select USB Serial Device';
         const cancel = isZh ? '取消' : 'Cancel';
@@ -178,16 +187,19 @@ class CapacitorUSBSerial {
         document.body.appendChild(dialog);
 
         return new Promise((resolve, reject) => {
-            dialog.querySelector('.cancel-btn').setAttribute('aria-label', cancel);
-            dialog.querySelector('.cancel-btn').onclick = () => {
+            this.cancelDeviceSelection = () => {
+                this.cancelDeviceSelection = null;
                 dialog.remove();
-                reject(new Error(isZh ? '用户取消选择' : 'User cancelled'));
+                reject(selectionCancelled());
             };
+            dialog.querySelector('.cancel-btn').setAttribute('aria-label', cancel);
+            dialog.querySelector('.cancel-btn').onclick = this.cancelDeviceSelection;
 
             dialog.querySelectorAll('.device-item').forEach((item) => {
                 item.onclick = () => {
                     const deviceId = item.getAttribute('data-device-id');
                     const selected = devices.find((device) => device.deviceId === deviceId);
+                    this.cancelDeviceSelection = null;
                     dialog.remove();
                     resolve(selected);
                 };

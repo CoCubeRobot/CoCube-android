@@ -11,8 +11,8 @@
   "scripts": {
     "start": "vite",
     "sync:smallvm": "node scripts/sync-smallvm-assets.mjs",
-    "prebuild": "npm run sync:smallvm",
     "build": "vite build",
+    "sign:android:release": "python3 scripts/sign-android-release.py",
     "test": "node --test test/*.test.mjs",
     "preview": "vite preview"
   },

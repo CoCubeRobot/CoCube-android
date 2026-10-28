@@ -1,3 +1,5 @@
+import { isSelectionCancelled } from './selectionCancelled.js';
+
 export class CapacitorCoCubeSerial {
     constructor() {
         this.transport = null;
@@ -69,6 +71,7 @@ export class CapacitorCoCubeSerial {
             await this.connectUSB();
             return true;
         } catch (error) {
+            if (isSelectionCancelled(error)) throw error;
             return false;
         }
     }
@@ -79,7 +82,12 @@ export class CapacitorCoCubeSerial {
         }
 
         const usbSerial = new window.CapacitorUSBSerial();
-        await usbSerial.connect(options);
+        try {
+            await usbSerial.connect(options);
+        } catch (error) {
+            await usbSerial.disconnect();
+            throw error;
+        }
         if (!usbSerial.isConnected()) {
             throw new Error('USB serial connection failed');
         }

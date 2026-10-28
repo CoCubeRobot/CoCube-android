@@ -1,0 +1,12 @@
+.cocube-android-icon-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f5fa;z-index:20000}
+.cocube-android-icon-frame[hidden]{display:none}
+.android-icon-active{background:#f3f5fa!important}
+.android-icon-active #moreFeaturesBtn{visibility:hidden}
+
+.android-icon-active .emscripten{visibility:hidden}
+.android-icon-active::before{content:"";position:fixed;inset:0;background:#f3f5fa;z-index:19999}
+
+.cocube-android-transition{position:fixed;inset:0;z-index:20001;display:grid;place-items:center;background:#f2f4f8;color:#466779;font:24px system-ui}
+.cocube-android-transition>div{display:flex;flex-direction:column;align-items:center;gap:24px}
+.cocube-android-transition-spinner{width:30px;height:30px;border:3px solid #dce6ef;border-top-color:#0878df;border-radius:50%;animation:cocube-android-loading .8s linear infinite}
+@keyframes cocube-android-loading{to{transform:rotate(360deg)}}
