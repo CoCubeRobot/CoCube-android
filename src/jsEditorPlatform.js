@@ -236,6 +236,7 @@ window.CoCubeEditorReady = (async () => {
     };
     window.addEventListener('cocube-editor-ready', async () => {
         window.CoCubeEditorShell = await installEditorShell({ editor, connection, mode, native, App, setState });
+        window.CoCubeEditorShell.isReady = () => ['CoCube ICON forward', 'ccmodule_gripper close'].every(selector => editor.palette.contents.children.some(block => block.selector === selector));
         installShelfGestures({ canvas: document.getElementById('world-canvas'), getEditor: () => editor, getWorld: () => world,
             onTap: block => { if (!editor.interactionBlocked() && connection.platformReady && !connection.platformPaused && connection.platformState === 'ready') editor.toggleRunning(block); } });
     }, { once: true });

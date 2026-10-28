@@ -14,7 +14,9 @@
     "build": "vite build",
     "sign:android:release": "python3 scripts/sign-android-release.py",
     "test": "node --test test/*.test.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:mb3": "node scripts/sync-mb3.mjs",
+    "prebuild": "npm run sync:mb3"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^6.0.2",

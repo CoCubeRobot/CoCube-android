@@ -4,11 +4,11 @@ android {
     namespace "com.cocuberobot.mb"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.cocuberobot.mb"
+        applicationId "com.cocuberobot.mb.mb3"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 25
-        versionName "1.9.3"
+        versionName "1.9.3-mb3-alpha"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,8 +18,7 @@ android {
     }
     buildTypes {
         debug {
-            applicationIdSuffix ".icon.debug"
-            versionNameSuffix "-icon-debug"
+            applicationIdSuffix ".debug"
         }
         release {
             minifyEnabled false

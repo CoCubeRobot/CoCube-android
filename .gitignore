@@ -22,3 +22,9 @@ dist/
 
 
 package-lock.json
+
+# Local dependency symlink in the experiment worktree
+node_modules
+
+# Local APK delivery artifacts
+artifacts/

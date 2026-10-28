@@ -1,0 +1,12 @@
+{
+  "upstream": "https://codeberg.org/MicroBlocks/smallvm.git",
+  "commit": "be4ea2d32f1da9948f3b7c5b9ecda56641cd6fc0",
+  "branch": "dev",
+  "product": "MicroBlocks 3.0 Alpha",
+  "versionFile": "IDE 2.5.12\nVM 421\n",
+  "date": "2026-10-28",
+  "localChanges": [
+    "localhost HTTP allowed",
+    "CoCube libraries retained from current app"
+  ]
+}
