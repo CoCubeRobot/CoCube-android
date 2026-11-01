@@ -49,6 +49,22 @@ smallvm worktree 在 `../../mb_official/smallvm_mobile-mb3-experiment`。
 
 ## 运行
 
+### 地图与 AI 网页实验（2026-11-01）
+
+本次先交付网页端，手机验证与新版 APK 留待后续。项目菜单（工具栏文件图标）里打开“地图与 AI”。桌面使用右侧面板，窄屏可以关闭面板返回积木。
+
+- **地图**：导入本地 PNG/JPEG/WebP；设置地图实际宽高，默认300×200，与现有 CoCube 定位坐标使用同一单位。图片和尺寸随 `.ubp` 一起保存，支持撤销/重做。
+- **定位同步**：连接 CoCube 后点击“同步小车”；复用现有坐标、朝向和在垫状态，不修改固件。只运行单车定位上报任务，不启动用户的运动程序。失去定位或断连后不继续显示旧位置。
+- **AI 识别**：选择手势或身体姿态，再点击“开启摄像头”；浏览器首次需要允许摄像头。使用 Snap 官方 edge AI 相同的 MediaPipe0.10.3、Gesture Recognizer 和 Pose Landmarker Lite。模型与WASM由本实验站提供，无额外在线模型下载，摄像头画面不上传。
+- **AI 积木**：点击“添加 AI 积木”，可读取识别是否有效、手势、手心/指尖坐标与方向、身体关键点与举手状态；坐标范围0–100，方向范围0–359°。与控制分类原有的“当…条件满足”帽子组合，例如“当手势是竖拇指”。连车后使用原有运行按钮启动自己搭好的条件脚本，摄像头预览不会启动运动程序。识别需要网页保持打开；关闭摄像头或数据过期后有效状态为假，缺失坐标为−1。
+- **边看边编程**：窄屏点击“查看积木”保留识别，工具栏绿色AI按钮可返回预览；点击面板“关闭”、停止按钮或切后台会停止摄像头。切换语言保留正在运行的识别。
+
+通信层通过模拟VM421/416验证，不清空原有变量、不启动无关脚本，传文件/编译时暂停AI数据写入；真实小车的位置与AI控制运动仍需连车验收。Web 使用浏览器原有USB/BLE能力，Android不在此次网页交付范围内。
+
+当前新功能提供中英西语。本站随包提供约35MB识别资源，首次开启按需加载所选模型和匹配的WASM后端；支持Worker与摄像头的现代Chrome/Edge为首轮验证浏览器。
+
+本轮核心与适配单元测试41/41（两项对照正式smallvm实时WASM的旧测试单独排除，实验WASM已按冻结基线验证未变）；地图导入/取消、项目往返、撤销重做、真实模型样例推理、语言切换、连续推理中触摸、相机流关闭、原有菜单/长按/键盘/ICON往返均已验证，并实际查看截图。
+
 ```sh
 npm run build
 npm test
@@ -56,6 +72,9 @@ npx vite preview --host 127.0.0.1 --port 4220
 # 安装 Playwright 后运行下面的浏览器测试
 node test/browser/microblocks3-smoke.cjs
 node test/browser/microblocks3-touch.cjs
+node test/browser/microblocks3-map.cjs
+node test/browser/microblocks3-map-device.cjs
+node test/browser/microblocks3-vision.cjs
 node test/browser/microblocks3-device.cjs
 COCUBE_MOCK_VM=416 node test/browser/microblocks3-device.cjs
 node test/browser/icon-touch-regression.cjs

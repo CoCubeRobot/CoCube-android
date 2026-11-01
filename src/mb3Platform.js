@@ -11,6 +11,7 @@ import './css/mb3Platform.css';
 import {installCanvasKeyboardGuard} from './jsEditorKeyboard.js';
 import {installMB3Touch} from './mb3Touch.js';
 import {installMB3MobileInputs} from './mb3MobileInputs.js';
+import './mb3Learning.js';
 installCanvasKeyboardGuard(WorldMorph, MB_Editor);
 installMB3Touch();
 installMB3MobileInputs();

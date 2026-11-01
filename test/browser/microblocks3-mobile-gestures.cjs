@@ -19,8 +19,9 @@ const {chromium} = require('playwright');
  assert.equal(await page.evaluate(()=>world.hand.children.length),0);
  assert.equal(await page.evaluate(()=>MB_editor.project.main.scripts.length),0);
  // Long presses on both canvas and palette remain available.
- if(width<500)await page.evaluate(()=>{IDE.element.classList.add('--is-left-collapsed');IDE.resize();});
- await touch('touchStart',width-20,130);await page.waitForTimeout(450);await touch('touchEnd');
+ if(width<500){await page.evaluate(()=>{IDE.element.classList.add('--is-left-collapsed');IDE.resize();});await page.waitForTimeout(450);}
+ const canvasLongPressY=await page.locator('#canvas').evaluate(e=>e.getBoundingClientRect().top+82);
+ await touch('touchStart',width-20,canvasLongPressY);await page.waitForTimeout(450);await touch('touchEnd');
  await page.waitForFunction(()=>!!Menus.current());await page.touchscreen.tap(width-20,height-80);await page.waitForFunction(()=>!Menus.current());
  point=await visible();await touch('touchStart',point.x,point.y);await page.waitForTimeout(450);await touch('touchEnd');
  await page.waitForFunction(()=>!!Menus.current());await page.touchscreen.tap(width-20,130);await page.waitForFunction(()=>!Menus.current());
