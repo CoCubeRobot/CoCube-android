@@ -8,7 +8,7 @@ description 'Show a connected CoCube on the map in the CoCube MicroBlocks 3 edit
   spec ' ' 'CoCube map sync' 'show CoCube on map'
 
 to 'CoCube map sync' {
-  while (_cocube_map_lease > 0) {
+  repeatUntil (_cocube_map_lease <= 0) {
     _cocube_map_lease += -1
     '[misc:broadcastToIDE]' ('[data:join]' 'cocube-map-v1,' (callCustomReporter '[sensors:position_x]') ',' (callCustomReporter '[sensors:position_y]') ',' ('CoCube direction') ',' ('CoCube on the mat'))
     waitMillis 100

@@ -16,7 +16,12 @@ export class LearningRobotBridge {
             }
             if(!MB_editor.coCubeLearningRelocalizing&&[this.msgNameToID('taskDoneMsg'),this.msgNameToID('taskErrorMsg')].includes(message[1])){
                 for(const [key,service]of bridge.services){
-                    if(service.id===message[2]){bridge.stopService(key,false);if(key==='map'){panel.syncing=false;panel.updateMapStatus();panel.drawMap();}bridge.onServiceStopped?.(key);}
+                    if(service.id===message[2]){
+                        if(service.project===MB_editor.project&&service.manager===MB_editor.codeManager&&this.connectedToBoard()&&!this.busy()){
+                            service.manager.setVar(service.project.indexForVar(service.lease),0);
+                        }
+                        bridge.stopService(key,false);if(key==='map'){panel.syncing=false;panel.updateMapStatus();panel.drawMap();}bridge.onServiceStopped?.(key);
+                    }
                 }
             }
         };

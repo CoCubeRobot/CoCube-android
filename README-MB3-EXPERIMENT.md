@@ -75,6 +75,8 @@ node test/browser/microblocks3-touch.cjs
 node test/browser/microblocks3-map.cjs
 node test/browser/microblocks3-map-device.cjs
 node test/browser/microblocks3-vision.cjs
+# Chromium摄像头管线 + 实际WASM VM执行；需要ffmpeg和artifacts/map-ai-qa/thumb_up.jpg
+node test/browser/microblocks3-camera-vm.cjs
 node test/browser/microblocks3-device.cjs
 COCUBE_MOCK_VM=416 node test/browser/microblocks3-device.cjs
 node test/browser/icon-touch-regression.cjs
@@ -107,3 +109,9 @@ npx wrangler pages deploy dist --project-name cocube-microblocks3-alpha --branch
 COCUBE_TEST_URL=http://127.0.0.1:4242 node test/browser/microblocks3-upstream.cjs
 COCUBE_TEST_URL=http://127.0.0.1:4242 node test/browser/microblocks3-mobile-gestures.cjs
 ```
+
+## 摄像头识别后关闭修复（2026-11-01）
+
+新增AI和地图库中的 `while` 被MB3编译器跳过，导致辅助任务立即结束；旧事件处理随后停止摄像头。现改用编译器支持的 `repeatUntil`，任务结束清零有效状态、保留预览并允许重新建立辅助任务，主动关闭仍释放摄像头。
+
+新增浏览器摄像头管线与真实Boardie WASM VM411执行回归，检查持续识别、手移出再返回、三个AI读取积木的实际返回值、任务停止后的无效状态和恢复。摄像头输入为本地测试画面，串口为虚拟适配器；Boardie的测试消息调度改为1ms，避免显示用60Hz循环积压串口消息。未使用物理摄像头或真实小车，不申请系统录屏权限。

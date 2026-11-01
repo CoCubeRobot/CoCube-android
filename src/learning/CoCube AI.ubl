@@ -25,7 +25,7 @@ description 'Camera recognition runs on the connected phone or computer. Results
   spec ' ' '_CoCube AI receive' 'receive AI recognition'
 
 to '_CoCube AI receive' {
-  while (_cocube_ai_lease > 0) {
+  repeatUntil (_cocube_ai_lease <= 0) {
     _cocube_ai_lease += -1
     waitMillis 100
   }

@@ -5,7 +5,8 @@ const {chromium}=require('playwright');
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try {
   const page=await browser.newPage({viewport:{width:900,height:420},locale:'en',hasTouch:true});
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const errors=[],unknown=[];page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',m=>{if(/Skipping unknown op|Unknown variable/i.test(m.text()))unknown.push(m.text());});
   await page.addInitScript(vm=>{
    window.androidBridge={};window.mockListeners=new Map();window.mockChunks=new Map();window.mockWire=[];window.mockRuns=[];window.mockFailUploads=false;let id=0,buffer=[];
    const headers={UsbSerial:['listDevices','requestPermission','open','close','write','setDTR','setRTS'],CoCubeFilePicker:['openFile','saveFile'],App:['exitApp'],StatusBar:['hide'],SplashScreen:['hide'],BluetoothLe:['initialize','requestLEScan','stopLEScan']};
@@ -57,6 +58,13 @@ const {chromium}=require('playwright');
   const before=await page.evaluate(()=>({indices:[...MB_editor.project.varIndices],runs:mockRuns.length,wire:mockWire.length}));
   await page.locator('.learning-map .learning-primary').tap();
   await page.waitForFunction(()=>CoCubeLearning.panel.syncing);
+  const mapInstructions=await page.evaluate(()=>{
+   const f=MB_editor.project.libraryNamed('CoCube Map').functions.find(f=>f.functionName==='CoCube map sync');
+   return new MB_Compiler(MB_editor.project,MB_editor.codeManager).instructionsFor(f);
+  });
+  assert(mapInstructions.some(i=>i[0]==='incrementGlobal'),'Map service decrements lease');
+  assert(mapInstructions.some(i=>i[0]==='waitMillis'),'Map service yields between updates');
+  assert(mapInstructions.some(i=>i[0]==='jmpFalse'&&i[1]<0),'Map service contains the actual polling loop');
   const started=await page.evaluate(before=>({indices:[...MB_editor.project.varIndices],wire:mockWire.slice(before.wire),runs:mockRuns.slice(before.runs),service:CoCubeLearning.bridge.services.get('map').id}),before);
   assert.equal(started.runs.length,1,'Only the telemetry service starts');
   assert.equal(started.runs[0],started.service);
@@ -119,6 +127,7 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>!!window.mockBLECanceled);
   assert.equal(await page.locator('.ble-device-dialog').count(),0);
   assert.deepEqual(errors,[]);
+  assert.deepEqual(unknown,[],'Compiler must not skip unsupported library commands');
   console.log('PASS map service upload-before-start, independent execution, variable preservation, actual wire telemetry, stop, disconnect and ICON handoff');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

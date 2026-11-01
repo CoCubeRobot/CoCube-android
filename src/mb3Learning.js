@@ -7,7 +7,10 @@ function initializeLearning() {
     installLearningTranslations();
     const panel=new LearningPanel(),bridge=new LearningRobotBridge(panel),vision=new CoCubeVision(panel);window.CoCubeLearning={panel,bridge,vision};
     vision.onResult=snapshot=>bridge.updateAI(snapshot);vision.onStop=()=>bridge.stopAI();
-    bridge.onReset=()=>vision.stop();bridge.onServiceStopped=key=>{if(key==='ai')vision.stop();};
+    bridge.onReset=()=>vision.stop();
+    // A board helper ending invalidates its data; the local camera preview
+    // remains usable and the next result can re-establish the helper.
+    bridge.onServiceStopped=key=>{if(key==='ai')bridge.nextAIStart=Date.now()+1000;};
     bridge.onAIError=error=>{panel.aiStatus.textContent=learningText(error.message);};
     panel.onAIBlocks=async()=>{
         try{await bridge.addAIBlocks();if(innerWidth<900)panel.hideForCoding();}
