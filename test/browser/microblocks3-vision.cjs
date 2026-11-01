@@ -9,8 +9,9 @@ const dir='artifacts/map-ai-qa';
   const page=await browser.newPage({viewport:{width:1024,height:768},hasTouch:true,locale:'en'});
   const errors=[],external=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('console',m=>{if(m.type()==='error')console.log('browser',m.text().slice(0,180));});
-  await page.route('**/*',r=>{
+  await page.route('**/*',async r=>{
    const url=r.request().url();
+   if(url.endsWith('/translations/en.po'))await new Promise(resolve=>setTimeout(resolve,2500));
    if(url===base+'/qa/hand.jpg')return r.fulfill({body:fs.readFileSync(`${dir}/thumb_up.jpg`),contentType:'image/jpeg'});
    if(url===base+'/qa/body.jpg')return r.fulfill({body:fs.readFileSync(`${dir}/pose.jpg`),contentType:'image/jpeg'});
    if(!url.startsWith(base)&&!url.startsWith('blob:')){external.push(url);return r.abort();}return r.continue();
@@ -27,6 +28,7 @@ const dir='artifacts/map-ai-qa';
    };
   },base);
   await page.goto(base);await page.waitForFunction(()=>window.CoCubeLearning&&getComputedStyle(document.querySelector('.app-preloader')).opacity==='0');
+  assert(!(await page.locator('[data-ide=categories-list]').innerText()).includes('cat;'),'Slow English translation must not expose internal category keys');
   await page.evaluate(()=>CoCubeLearning.panel.show('ai'));
   await page.locator('.learning-ai .learning-primary').tap();
   console.log('camera clicked',await page.evaluate(()=>({phase:CoCubeLearning.vision.phase,video:[CoCubeLearning.panel.video.readyState,CoCubeLearning.panel.video.videoWidth]})));

@@ -61,7 +61,17 @@ export function learningText(key) {
 }
 export function installLearningTranslations() {
     const localize=GetText.localize;
-    GetText.localize=function(key,...args){return words[key]?learningText(key):localize.call(this,key,...args);};
+    GetText.localize=function(key,...args){
+        const text=words[key]?learningText(key):localize.call(this,key,...args);
+        return text===key&&typeof key==='string'&&key.startsWith('cat;')?key.slice(4):text;
+    };
+    GetText.localizable.filter(e=>e.isConnected).forEach(e=>e.localize());
+    const parseLocale=GetText.parseLocale;
+    GetText.parseLocale=function(...args){
+        const result=parseLocale.apply(this,args);
+        GetText.localizable.filter(e=>e.isConnected).forEach(e=>e.localize());
+        return result;
+    };
 }
 function button(key,action,className='') {
     const b=document.createElement('button');b.type='button';b.className='learning-button '+className;
