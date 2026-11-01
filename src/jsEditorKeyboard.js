@@ -115,11 +115,11 @@ export function installCanvasKeyboardGuard(World, Editor) {
         handler.style.pointerEvents = 'none';
         handler.style.opacity = '0';
         handler.setAttribute('aria-hidden', String(!world.cursor || isIcon(world)));
-        handler.setAttribute('inputmode', world.cursor && !isIcon(world) ? 'text' : 'none');
+        handler.setAttribute('inputmode', world.cursor && !isIcon(world) ? (world.keyboardInputMode || 'text') : 'none');
         handler.focus = function (options) {
             if (isIcon(world) || (!world.allowTextFocus && !world.cursor) || GP.delegateKeyboardEvents) return;
             this.readOnly = false;
-            this.setAttribute('inputmode', 'text');
+            this.setAttribute('inputmode', world.keyboardInputMode || 'text');
             HTMLTextAreaElement.prototype.focus.call(this, options);
         };
         if (!world.cursor && document.activeElement === handler) handler.blur();

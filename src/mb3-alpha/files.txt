@@ -265,7 +265,7 @@ Libraries/Robots/CoCube Soccer.ubl
 Libraries/Robots/CoCube.ubl
 Libraries/Robots/Cutebot Pro.ubl
 Libraries/Robots/Cutebot.ubl
-Libraries/Robots/ED1 Fantàstic.ubl
+Libraries/Robots/ED1 Fantastic.ubl
 Libraries/Robots/Finch.ubl
 Libraries/Robots/LEGO EV3.ubl
 Libraries/Robots/Maqueen.ubl

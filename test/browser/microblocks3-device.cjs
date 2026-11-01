@@ -61,6 +61,25 @@ const {chromium}=require('playwright');
   });
   assert.equal(await page.evaluate(()=>mockRuns.length),1);
   assert(await page.evaluate(()=>mockChunks.size>10));
+  // Adding a variable must preserve board memory and all existing variable IDs.
+  const added = await page.evaluate(async()=>{
+   const manager=MB_editor.codeManager;
+   await manager.saveVariableNamesIfNeeded();await MB_connection.sendQueue;
+   const oldIndices=[...MB_editor.project.varIndices];
+   const start=mockWire.length;
+   const name=MB_editor.createVariable('upstream_added_variable');
+   await manager.saveVariableNamesIfNeeded();await MB_connection.sendQueue;await MB_connection.port.drain();
+   return {oldIndices,indices:[...MB_editor.project.varIndices],name,wire:mockWire.slice(start)};
+  });
+  assert(!added.wire.some(p=>p.op===10),'Add variable must not send clearVarsMsg');
+  assert(added.wire.some(p=>p.op===29&&new TextDecoder().decode(Uint8Array.from(p.body))===added.name));
+  for(const [name,id] of added.oldIndices)assert.equal(new Map(added.indices).get(name),id);
+  const removed=await page.evaluate(async()=>{
+   const start=mockWire.length;MB_editor.deleteVariable('upstream_added_variable');
+   await MB_editor.codeManager.saveVariableNamesIfNeeded();await MB_connection.sendQueue;
+   return mockWire.slice(start);
+  });
+  assert(removed.some(p=>p.op===10),'Deleting a variable retains full name resynchronization');
   await page.locator('[data-editor-switch="icon"]').click();
   await page.waitForFunction(()=>CoCubeAndroid.iconActive()&&!document.querySelector('.cocube-mb3-transition'));
   assert.equal(await page.evaluate(()=>MB_connection.isConnected()),false);
@@ -83,6 +102,6 @@ const {chromium}=require('playwright');
   await page.waitForFunction(()=>!!window.mockBLECanceled);
   assert.equal(await page.locator('.ble-device-dialog').count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS MB3 native USB handshake/status, CoCube chunk compilation and CRC upload before immediate run, editor handoff USB chooser touch cancellation, Bluetooth scanning, selection and touch cancellation');
+  console.log('PASS MB3 native USB handshake/status, chunk upload before run, variable addition without clearing memory, variable deletion resync, editor handoff, USB/BLE selection and cancellation');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

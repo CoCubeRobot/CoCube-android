@@ -9,7 +9,11 @@ import {BrowserUSBSerial,BrowserBLESerial} from './browserSerial.js';
 import {installNativePort,installConnectionLifecycle} from './jsEditorNativePort.js';
 import './css/mb3Platform.css';
 import {installCanvasKeyboardGuard} from './jsEditorKeyboard.js';
+import {installMB3Touch} from './mb3Touch.js';
+import {installMB3MobileInputs} from './mb3MobileInputs.js';
 installCanvasKeyboardGuard(WorldMorph, MB_Editor);
+installMB3Touch();
+installMB3MobileInputs();
 
 const native=Capacitor.isNativePlatform();
 if(native) Capacitor.Plugins.CoCubeFilePicker=registerPlugin('CoCubeFilePicker');

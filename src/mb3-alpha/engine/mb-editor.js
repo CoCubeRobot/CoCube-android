@@ -166,10 +166,14 @@ class MB_Editor {
 		// A block released on the world rather than on a pane, as under the tip bar, slides back
 		// to where it was picked up. A duplicate with nowhere to return to is discarded, and one
 		// grabbed again mid-slide comes back here with no hand, so it is kept in view.
+		// A definition released on a library's entry, or on My Blocks, then moves there.
 		world.reactToDropOf = (morph, hand) => {
 			if (!((morph instanceof BlockMorph) || (morph instanceof SelectedScriptsMorph))) return;
-			if (hand && hand.grabOrigin) morph.slideBackTo(hand.grabOrigin);
-			else if (hand) morph.destroy();
+			if (hand && hand.grabOrigin) {
+				const lib = (morph instanceof BlockMorph) && morph.isFunctionDefinition() && this.moduleEntryAt(hand.position());
+				const moveIt = lib ? () => this.addToLibrary(morph.definedFunctionName(), lib) : null;
+				morph.slideBackTo(hand.grabOrigin, null, null, moveIt);
+			} else if (hand) morph.destroy();
 			else {
 				this.scripts.add(morph);
 				morph.keepWithin(this.scriptsFrame);
@@ -1855,6 +1859,17 @@ class MB_Editor {
 		this.updateProjectProperties();
 	}
 
+	moduleEntryAt(worldPoint) {
+		// The library whose entry in the left bar is at worldPoint, main for My Blocks, else null.
+		const r = world.worldCanvas.getBoundingClientRect();
+		const el = document.elementFromPoint(r.left + worldPoint.x * ZOOM, r.top + worldPoint.y * ZOOM);
+		const label = el && el.closest('.category-button')?.querySelector('l-')?.key;
+		if (!label) return null;
+		if (el.closest('[data-ide="libraries-list"]')) return this.project.libraryNamed(label) || null;
+		if (el.closest('[data-ide="categories-list"]') && (label === 'cat;My Blocks')) return this.project.main;
+		return null;
+	}
+
 	recolourCallsOf(op) {
 		// Give every call to op in the pane the colour of the category op is in now.
 		const category = MB_Specs.categoryForSelector(op);
@@ -2200,9 +2215,11 @@ class MB_Editor {
 				type = type.split('.')[0];
 				if (('color' === type) && (value == null)) {
 					// Marked as filled in here, so a later type change replaces it;
-					// a swatch the user wrote stays.
-					value = { selector: 'colorSwatch', args: [35, 190, 30, 255], isReporter: true, next: null,
-						isDefaultColour: true };
+					// a colour the user picked or wrote stays.
+					value = { isColor: true, r: 35, g: 190, b: 30, alpha: 255, isDefaultColour: true };
+				} else if (value instanceof Color) {
+					// A colour default picked in the definition, as a colour node.
+					value = { isColor: true, r: value.r, g: value.g, b: value.b, alpha: Math.round(value.a * 255) };
 				}
 				if (('auto' === type) && (typeof value === 'string') && /^-?\d+$/.test(value)) {
 					value = Number(value);
@@ -2622,6 +2639,7 @@ class MB_Editor {
 		// Last before the return, because removeAllScripts above destroys blocks and
 		// each of those is an edit. An empty project has nothing to lose.
 		this.unsavedEdits = false;
+		if (this.autosave) this.autosave.replaced();
 		return cleared;
 	}
 

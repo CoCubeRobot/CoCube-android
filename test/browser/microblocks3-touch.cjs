@@ -56,10 +56,12 @@ for(const [width,height] of [[740,360],[853,394],[1024,768]]){
  await p.waitForFunction(()=>!MB_editor.coCubeRestoringHistory&&MB_editor.project.main.scripts.length===0);
  await tap(p.locator('.scripts-pane-controls__button.--redo'));
  await p.waitForFunction(()=>!MB_editor.coCubeRestoringHistory&&MB_editor.project.main.scripts.length===1);
- // A number slot still explicitly opens text editing and can be dismissed by touch.
+ // A touch edits the existing slot directly with the numeric keyboard.
  const num=await p.evaluate(()=>{const b=MB_editor.scripts.children.find(b=>b instanceof BlockMorph&&b.selector==='waitMillis');const slot=b.inputs()[0],c=document.querySelector('#canvas').getBoundingClientRect();return{x:c.x+slot.center().x*ZOOM,y:c.y+slot.center().y*ZOOM};});
- await tapXY(num.x,num.y);assert(await p.evaluate(()=>!!world.cursor));
- await tapXY(width-30,210);assert.equal(await p.evaluate(()=>!!world.cursor),false);
+ await tapXY(num.x,num.y);await p.waitForFunction(()=>!!world.cursor);
+ assert.equal(await p.evaluate(()=>world.keyboardHandler.inputMode),'decimal');
+ assert.equal(await p.locator('win-.cocube-number-input').count(),0);
+ await tapXY(width-30,210);await p.waitForFunction(()=>!world.cursor);
  // Touch and hold a blank part of the canvas: its context menu must dismiss too.
  await touch('touchStart',width-35,190);await p.waitForTimeout(500);await touch('touchEnd');
  await p.waitForFunction(()=>!!Menus.current());await clearMenu();
@@ -91,11 +93,14 @@ for(const [width,height] of [[740,360],[853,394],[1024,768]]){
 // Startup recovery is already a dialog before the robot libraries initialize.
 const context=await browser.newContext({viewport:{width:394,height:853},hasTouch:true,locale:'en'});
 const p=await context.newPage();await p.addInitScript(()=>localStorage.setItem('user-prefs',JSON.stringify({locale:'en'})));
+const startupErrors=[];p.on('pageerror',error=>startupErrors.push(error.message));
 await p.goto(base+'/');await p.waitForFunction(()=>window.CoCubeMB3Ready);
 await p.evaluate(async()=>{const block=MB_Parser.blockFor([['whenStarted'],['waitMillis',1000]]);MB_editor.addBlockToScriptsAt(block,100,100);MB_editor.scriptChanged();await MB_editor.step();await MB_editor.autosave.writeNow();});
 await p.reload();await p.locator('win-.confirm').waitFor();await p.setViewportSize({width:853,height:394});
 const fit=await p.locator('win-.confirm').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;});assert(fit,'startup restore dialog must fit after rotation');
 await p.locator('win-.confirm .window__buttons button').filter({hasText:/^Yes$/}).tap();
 await p.waitForFunction(()=>window.CoCubeMB3Ready&&MB_editor.project.main.scripts.length===1);
+assert.equal(await p.locator('win-.inform').count(),0,'Startup recovery must not produce an IDE error window');
+assert.deepEqual(startupErrors,[]);
 console.log('PASS startup restore dialog orientation change, bounds and touch accept');await context.close();
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

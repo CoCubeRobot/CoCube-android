@@ -6,12 +6,12 @@
 - 默认积木编程使用上游 JavaScript 编辑器，工具栏可以切换现有 ICON，两个项目分别保留。
 - 本次只做 Android；不修改 iOS、NLD、cocube.fun 或 icon.cocube.fun。
 - 独立网站：https://cocube-microblocks3-alpha.pages.dev/
-- Android 调试包：`artifacts/CoCube-3-Test-1.9.3-mb3-alpha-20261028.apk`。
+- Android 调试包：`artifacts/CoCube-3-Test-1.9.3-mb3-alpha-20261101.apk`。
 - 名称 CoCube 3 Test，包名 `com.cocuberobot.mb.mb3.debug`，版本 `1.9.3-mb3-alpha`，与正式应用分别安装。
 
 ## 上游来源
 
-源码：https://codeberg.org/MicroBlocks/smallvm.git ，dev 提交 `be4ea2d32f1da9948f3b7c5b9ecda56641cd6fc0`。
+源码：https://codeberg.org/MicroBlocks/smallvm.git ，首次导入 dev 提交 `be4ea2d32f1da9948f3b7c5b9ecda56641cd6fc0`，2026-11-01 已同步编辑器/库/翻译资源至 `4b0f1e741cb72e18c5fefb37d5ee556ea60f631c`。
 这对应官方公布的 MicroBlocks 3.0 Alpha。版本文件仍写 IDE 2.5.12 / VM 421，尚不是正式 3.0 发布号。
 
 smallvm worktree 在 `../../mb_official/smallvm_mobile-mb3-experiment`。
@@ -72,3 +72,19 @@ npx wrangler pages deploy dist --project-name cocube-microblocks3-alpha --branch
 ```
 
 临时依赖 symlink 场景下，Capacitor 可能生成指向另一 worktree 的绝对相对路径；请保持 `android/capacitor.settings.gradle` 使用标准 `../node_modules` 路径。测试 APK SHA-256：`45156cbcf4b5f240ced0556e0ace6ddd7b1fa92da8e041aa4322bace2229cc65`。
+
+## 2026-11-01 更新与验证
+
+- 同步上游 8 个编辑器 JS 文件、随机数/音阶/Planet X/ED1 库以及英文翻译/模板；ED1 改名同步资源索引。
+- 保留 CoCube 默认库、撤销恢复、ICON 切换及 Android USB/BLE。MicroBlocks 长按菜单保留；积木栏从积木上开始上下滑动可滚动，右斜拖动仍拖出积木。
+- 数值直接在原积木内编辑，仅默认打开系统数字键盘；普通文字使用文字键盘，没有额外数字弹窗。
+- 新增上游回归：颜色参数重建和序列化、触摸拖动自定义定义到库、新建/打开后清除旧自动恢复记录。协议模拟验证添加变量不发送 clearVarsMsg、原变量编号不变，删除变量仍完整同步。
+- Node 37/37；Android assembleDebug、testDebugUnitTest、lintDebug；三种屏幕尺寸触摸、横竖屏手势、自动恢复、三种语言/ICON 往返通过。VM 421/416 用协议模拟测试，未执行固件烧录。
+- 本次构建后 ADB 未检测到手机，最新上游版本真机安装待重新连接；先前触摸和数字键盘修改已做真机验证。新构建不等于已完成连车测试。
+
+新增回归可运行：
+
+```sh
+COCUBE_TEST_URL=http://127.0.0.1:4242 node test/browser/microblocks3-upstream.cjs
+COCUBE_TEST_URL=http://127.0.0.1:4242 node test/browser/microblocks3-mobile-gestures.cjs
+```

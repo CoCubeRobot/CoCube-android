@@ -21,3 +21,16 @@
  .window__buttons{flex-shrink:0}
  .menu__button{min-height:36px;align-items:center;font-size:16px}
 }
+@media (pointer: coarse) {
+ .menu {min-width:0;overscroll-behavior:contain;touch-action:pan-y}
+ .menu__button {min-height:44px;font-size:18px;align-items:center}
+ .menu__button-text {white-space:normal;overflow-wrap:anywhere}
+ win-, browser- {box-sizing:border-box;overflow:hidden}
+ .window__top {height:auto;min-height:44px;flex-shrink:0}
+ .window__title {font-size:20px}
+ .window__close {min-width:44px;min-height:44px;padding:10px}
+ .window__body {font-size:18px;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+ .window__body .window__input {font-size:22px;min-height:44px;width:100%;box-sizing:border-box}
+ .window__buttons {flex-shrink:0;flex-wrap:wrap}
+ .window__buttons button {min-height:44px;font-size:18px}
+}
