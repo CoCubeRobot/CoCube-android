@@ -1,0 +1,92 @@
+module 'CoCube AI'
+author 'CoCube'
+version 1 0
+variables _cocube_ai_lease _cocube_ai_hand _cocube_ai_body _cocube_ai_gesture _cocube_ai_gesture_name _cocube_ai_angle _cocube_ai_left_raised _cocube_ai_right_raised _cocube_ai_hand_x _cocube_ai_hand_y _cocube_ai_body_x _cocube_ai_body_y
+choices ai_gestures 'ai;palm' 'ai;fist' 'ai;thumb up' 'ai;thumb down' 'ai;victory' 'ai;pointing up' 'ai;I love you'
+choices ai_hand_parts 'ai;palm center' 'ai;wrist' 'ai;thumb' 'ai;index finger' 'ai;middle finger' 'ai;ring finger' 'ai;little finger'
+choices ai_body_parts 'ai;nose' 'ai;left shoulder' 'ai;right shoulder' 'ai;left wrist' 'ai;right wrist' 'ai;left hip' 'ai;right hip'
+description 'Camera recognition runs on the connected phone or computer. Results are valid only while the editor is connected and recognition is active. Coordinates are 0-100 across the camera image; -1 means unavailable.'
+
+  spec 'r' 'CoCube AI available' 'AI recognition available?'
+  spec 'r' 'CoCube AI hand detected' 'hand detected?'
+  spec 'r' 'CoCube AI body detected' 'body detected?'
+  space
+  spec 'r' 'CoCube AI gesture is' 'gesture is _' 'menu.ai_gestures' 'ai;palm'
+  spec 'r' 'CoCube AI gesture' 'current gesture'
+  spec 'r' 'CoCube AI hand angle' 'hand direction'
+  spec 'r' 'CoCube AI hand X' 'hand _ X' 'menu.ai_hand_parts' 'ai;palm center'
+  spec 'r' 'CoCube AI hand Y' 'hand _ Y' 'menu.ai_hand_parts' 'ai;palm center'
+  space
+  spec 'r' 'CoCube AI left raised' 'left hand raised?'
+  spec 'r' 'CoCube AI right raised' 'right hand raised?'
+  spec 'r' 'CoCube AI body X' 'body _ X' 'menu.ai_body_parts' 'ai;left wrist'
+  spec 'r' 'CoCube AI body Y' 'body _ Y' 'menu.ai_body_parts' 'ai;left wrist'
+  advanced
+  spec ' ' '_CoCube AI receive' 'receive AI recognition'
+
+to '_CoCube AI receive' {
+  repeatUntil (_cocube_ai_lease <= 0) {
+    _cocube_ai_lease += -1
+    waitMillis 100
+  }
+}
+to 'CoCube AI available' { return (_cocube_ai_lease > 0) }
+to 'CoCube AI hand detected' { return (and ('CoCube AI available') _cocube_ai_hand) }
+to 'CoCube AI body detected' { return (and ('CoCube AI available') _cocube_ai_body) }
+to 'CoCube AI gesture is' gesture {
+  return (and ('CoCube AI hand detected') (_cocube_ai_gesture == ('_CoCube AI gesture index' gesture)))
+}
+to 'CoCube AI gesture' {
+  if ('CoCube AI hand detected') { return _cocube_ai_gesture_name }
+  return '--'
+}
+to 'CoCube AI hand angle' {
+  if ('CoCube AI hand detected') { return _cocube_ai_angle }
+  return -1
+}
+to 'CoCube AI left raised' { return (and ('CoCube AI body detected') _cocube_ai_left_raised) }
+to 'CoCube AI right raised' { return (and ('CoCube AI body detected') _cocube_ai_right_raised) }
+to 'CoCube AI hand X' part {
+  if ('CoCube AI hand detected') { return (at ('_CoCube AI hand index' part) ('[data:split]' _cocube_ai_hand_x ',' true)) }
+  return -1
+}
+to 'CoCube AI hand Y' part {
+  if ('CoCube AI hand detected') { return (at ('_CoCube AI hand index' part) ('[data:split]' _cocube_ai_hand_y ',' true)) }
+  return -1
+}
+to 'CoCube AI body X' part {
+  if ('CoCube AI body detected') { return (at ('_CoCube AI body index' part) ('[data:split]' _cocube_ai_body_x ',' true)) }
+  return -1
+}
+to 'CoCube AI body Y' part {
+  if ('CoCube AI body detected') { return (at ('_CoCube AI body index' part) ('[data:split]' _cocube_ai_body_y ',' true)) }
+  return -1
+}
+to '_CoCube AI gesture index' gesture {
+  if (gesture == 'ai;palm') { return 1 }
+  if (gesture == 'ai;fist') { return 2 }
+  if (gesture == 'ai;thumb up') { return 3 }
+  if (gesture == 'ai;thumb down') { return 4 }
+  if (gesture == 'ai;victory') { return 5 }
+  if (gesture == 'ai;pointing up') { return 6 }
+  if (gesture == 'ai;I love you') { return 7 }
+  return 0
+}
+to '_CoCube AI hand index' part {
+  if (part == 'ai;wrist') { return 2 }
+  if (part == 'ai;thumb') { return 3 }
+  if (part == 'ai;index finger') { return 4 }
+  if (part == 'ai;middle finger') { return 5 }
+  if (part == 'ai;ring finger') { return 6 }
+  if (part == 'ai;little finger') { return 7 }
+  return 1
+}
+to '_CoCube AI body index' part {
+  if (part == 'ai;left shoulder') { return 2 }
+  if (part == 'ai;right shoulder') { return 3 }
+  if (part == 'ai;left wrist') { return 4 }
+  if (part == 'ai;right wrist') { return 5 }
+  if (part == 'ai;left hip') { return 6 }
+  if (part == 'ai;right hip') { return 7 }
+  return 1
+}

@@ -6,7 +6,7 @@ import {learningText} from './mb3LearningPanel.js';
 
 export class LearningRobotBridge {
     constructor(panel) {
-        this.panel=panel;this.services=new Map();this.epoch=0;this.writing=false;this.lastAI=0;
+        this.panel=panel;this.services=new Map();this.epoch=0;this.writing=false;this.lastAI=0;this.internalRoots=new WeakMap();
         const handle=MB_connection.handleMessage;const bridge=this;
         MB_connection.handleMessage=function(message){
             handle.call(this,message);
@@ -31,12 +31,22 @@ export class LearningRobotBridge {
     }
     async addLibrary(name,text,select=false) {
         const editor=MB_editor,project=editor.project;
-        if(!project.libraryNamed(name)){
+        const existing=project.libraryNamed(name);
+        const version=(text.match(/^version (.+)$/m)?.[1]||'1 0').split(/\s+/).map(Number);
+        const older=existing&&(existing.version[0]<version[0]||(existing.version[0]===version[0]&&existing.version[1]<version[1]));
+        if(!existing||older){
             const declared=(text.match(/^variables (.+)$/m)?.[1]||'').split(/\s+/).filter(Boolean);
             const added=declared.filter(v=>!project.allVariableNames().includes(v));
             if(project.nextVarIndex+added.length>=128)throw new Error('Too many variables for this feature.');
             editor.updateProject();editor.storeUndoState();
             project.addLibraryFromString(text,name);
+            if(existing){
+                for(const f of project.libraryNamed(name).functions){const entry=editor.codeManager.chunkIDs.get(f.functionName);if(entry){entry[3]='';entry[4]=true;}}
+                // Remove only obsolete automatically inserted watchdog wrappers;
+                // keep the user's other blocks, including their own calls.
+                for(const b of editor.scriptsPane().children.slice())if(b instanceof BlockMorph&&b.selector===(name==='CoCube AI'?'_CoCube AI receive':'CoCube map sync')&&b.allBlocks().length===1)b.destroy();
+                editor.updateProject();
+            }
             // Unlike upstream's library replacement path, adding these new,
             // uniquely named libraries must preserve existing board variables.
             project.updateCategories();editor.updateLibraryList();editor.scriptChanged();
@@ -51,17 +61,23 @@ export class LearningRobotBridge {
         await this.addLibrary(name,text);
         if(canceled())return false;
         editor.updateProject();
-        let script=project.allScripts().find(b=>b.selector===op&&b.allBlocks().length===1);
-        if(!script){
-            script=MB_Parser.blockFor([[op]]);
-            const bottom=Math.max(20,...editor.scriptsPane().children.filter(m=>m instanceof BlockMorph).map(m=>m.bottom()-editor.scriptsPane().top()+20));
-            editor.addBlockToScriptsAt(script,40,bottom);editor.scriptChanged();
+        // Keep the service as a background function, as MicroBlocks' microphone
+        // sampler does. Reachability roots are transient and never serialized as
+        // user scripts or inserted into the canvas.
+        let roots=this.internalRoots.get(project);
+        if(!roots){
+            roots=new Map();this.internalRoots.set(project,roots);
+            const scan=project.scriptsToScan;
+            project.scriptsToScan=function(...args){
+                return [...scan.apply(this,args),...[...roots.values()].filter(b=>this.functionNamed(b.selector)).map(b=>[0,0,b])];
+            };
         }
+        if(!roots.has(op)){roots.set(op,MB_Parser.blockFor([[op]]));editor.scriptChanged();}
         if(!(await editor.saveBeforeRun()))throw new Error('Could not prepare blocks. Try again.');
         if(canceled()||!MB_connection.connectedToBoard())return false;
-        const manager=editor.codeManager,entry=manager.chunkEntryForBlock(script);
+        const manager=editor.codeManager,entry=manager.chunkIDs.get(op);
         if(!entry?.[1]||manager.codeStoreFull)throw new Error('Could not prepare blocks. Try again.');
-        const service={project,manager,script,lease,id:entry[0],running:true};
+        const service={project,manager,op,lease,id:entry[0],running:true,lastValues:new Map(Object.entries(values))};
         this.services.set(key,service);
         for(const [name,value]of Object.entries(values))manager.setVar(project.indexForVar(name),value);
         manager.setVar(project.indexForVar(lease),15);
@@ -106,10 +122,15 @@ export class LearningRobotBridge {
     }
     stopAI() {this.aiEpoch++;this.latestAI=null;this.stopService('ai');}
     aiValues(snapshot) {
-        return {_cocube_ai_hand:snapshot.hand,_cocube_ai_body:snapshot.body,_cocube_ai_gesture:snapshot.gestureID,
+        return {_cocube_ai_hand:!!snapshot.hand,_cocube_ai_body:!!snapshot.body,_cocube_ai_gesture:snapshot.gestureID,
             _cocube_ai_gesture_name:learningText(GESTURE_TEXT[snapshot.gestureID]),_cocube_ai_angle:snapshot.angle,
-            _cocube_ai_left_raised:snapshot.leftRaised,_cocube_ai_right_raised:snapshot.rightRaised,
-            _cocube_ai_hand_x:snapshot.handX,_cocube_ai_hand_y:snapshot.handY,_cocube_ai_body_x:snapshot.bodyX,_cocube_ai_body_y:snapshot.bodyY};
+            _cocube_ai_left_raised:!!snapshot.leftRaised,_cocube_ai_right_raised:!!snapshot.rightRaised,
+            _cocube_ai_hand_x:snapshot.handX,_cocube_ai_hand_y:snapshot.handY,_cocube_ai_body_x:snapshot.bodyX,_cocube_ai_body_y:snapshot.bodyY,
+            _cocube_ai_face_count:snapshot.faceCount||0,_cocube_ai_face_x:snapshot.faceX??-1,_cocube_ai_face_y:snapshot.faceY??-1,
+            _cocube_ai_face_width:snapshot.faceWidth??-1,_cocube_ai_face_height:snapshot.faceHeight??-1,
+            _cocube_ai_object_labels:(snapshot.objects||[]).map(o=>'ai;'+o.label).join(','),
+            _cocube_ai_object_x:(snapshot.objects||[]).map(o=>o.x).join(','),_cocube_ai_object_y:(snapshot.objects||[]).map(o=>o.y).join(','),
+            _cocube_ai_object_width:(snapshot.objects||[]).map(o=>o.width).join(','),_cocube_ai_object_height:(snapshot.objects||[]).map(o=>o.height).join(',')};
     }
     async tick() {
         if(this.writing||!this.services.size||MB_editor.coCubeLearningRelocalizing)return;
@@ -119,12 +140,15 @@ export class LearningRobotBridge {
         this.writing=true;
         try{
             for(const [key,service]of this.services){
-                if(service.project!==MB_editor.project||service.manager!==manager||!service.project.allScripts().includes(service.script)){
+                if(service.project!==MB_editor.project||service.manager!==manager||!service.project.functionNamed(service.op)){
                     this.stopService(key,false);if(key==='map')this.panel.syncing=false;continue;
                 }
                 if(key==='ai'){
                     if(!this.latestAI||Date.now()-this.latestAI.received>1000){manager.setVar(service.project.indexForVar(service.lease),0);continue;}
-                    for(const [name,value]of Object.entries(this.aiValues(this.latestAI)))manager.setVar(service.project.indexForVar(name),value);
+                    for(const [name,value]of Object.entries(this.aiValues(this.latestAI))){
+                        if(service.lastValues.get(name)===value)continue;
+                        manager.setVar(service.project.indexForVar(name),value);service.lastValues.set(name,value);
+                    }
                 }
                 manager.setVar(service.project.indexForVar(service.lease),15);
             }

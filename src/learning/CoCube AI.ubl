@@ -1,8 +1,11 @@
 module 'CoCube AI'
 author 'CoCube'
-version 1 0
-variables _cocube_ai_lease _cocube_ai_hand _cocube_ai_body _cocube_ai_gesture _cocube_ai_gesture_name _cocube_ai_angle _cocube_ai_left_raised _cocube_ai_right_raised _cocube_ai_hand_x _cocube_ai_hand_y _cocube_ai_body_x _cocube_ai_body_y
+version 1 1
+variables _cocube_ai_lease _cocube_ai_hand _cocube_ai_body _cocube_ai_gesture _cocube_ai_gesture_name _cocube_ai_angle _cocube_ai_left_raised _cocube_ai_right_raised _cocube_ai_hand_x _cocube_ai_hand_y _cocube_ai_body_x _cocube_ai_body_y _cocube_ai_face_count _cocube_ai_face_x _cocube_ai_face_y _cocube_ai_face_width _cocube_ai_face_height _cocube_ai_object_labels _cocube_ai_object_x _cocube_ai_object_y _cocube_ai_object_width _cocube_ai_object_height
 choices ai_gestures 'ai;palm' 'ai;fist' 'ai;thumb up' 'ai;thumb down' 'ai;victory' 'ai;pointing up' 'ai;I love you'
+choices ai_objects 'ai;person' 'ai;cat' 'ai;dog' 'ai;bottle' 'ai;cup' 'ai;sports ball' 'ai;book' 'ai;chair' 'ai;car' 'ai;bicycle' 'ai;apple' 'ai;banana'
+choices ai_face_properties X Y width height
+choices ai_object_properties X Y width height
 choices ai_hand_parts 'ai;palm center' 'ai;wrist' 'ai;thumb' 'ai;index finger' 'ai;middle finger' 'ai;ring finger' 'ai;little finger'
 choices ai_body_parts 'ai;nose' 'ai;left shoulder' 'ai;right shoulder' 'ai;left wrist' 'ai;right wrist' 'ai;left hip' 'ai;right hip'
 description 'Camera recognition runs on the connected phone or computer. Results are valid only while the editor is connected and recognition is active. Coordinates are 0-100 across the camera image; -1 means unavailable.'
@@ -21,8 +24,13 @@ description 'Camera recognition runs on the connected phone or computer. Results
   spec 'r' 'CoCube AI right raised' 'right hand raised?'
   spec 'r' 'CoCube AI body X' 'body _ X' 'menu.ai_body_parts' 'ai;left wrist'
   spec 'r' 'CoCube AI body Y' 'body _ Y' 'menu.ai_body_parts' 'ai;left wrist'
-  advanced
-  spec ' ' '_CoCube AI receive' 'receive AI recognition'
+  space
+  spec 'r' 'CoCube AI face detected' 'face detected?'
+  spec 'r' 'CoCube AI face count' 'face count'
+  spec 'r' 'CoCube AI face property' 'face _' 'menu.ai_face_properties' 'X'
+  space
+  spec 'r' 'CoCube AI object detected' 'object _ detected?' 'menu.ai_objects' 'ai;person'
+  spec 'r' 'CoCube AI object property' 'object _ _' 'menu.ai_objects menu.ai_object_properties' 'ai;person' 'X'
 
 to '_CoCube AI receive' {
   repeatUntil (_cocube_ai_lease <= 0) {
@@ -89,4 +97,36 @@ to '_CoCube AI body index' part {
   if (part == 'ai;left hip') { return 6 }
   if (part == 'ai;right hip') { return 7 }
   return 1
+}
+
+to 'CoCube AI face detected' { return (and ('CoCube AI available') (_cocube_ai_face_count > 0)) }
+to 'CoCube AI face count' {
+  if ('CoCube AI available') { return _cocube_ai_face_count }
+  return 0
+}
+to 'CoCube AI face property' property {
+  if (not ('CoCube AI face detected')) { return -1 }
+  if (property == 'X') { return _cocube_ai_face_x }
+  if (property == 'Y') { return _cocube_ai_face_y }
+  if (property == 'width') { return _cocube_ai_face_width }
+  if (property == 'height') { return _cocube_ai_face_height }
+  return -1
+}
+to '_CoCube AI object index' object {
+  if (not ('CoCube AI available')) { return -1 }
+  return ('[data:find]' object ('[data:split]' _cocube_ai_object_labels ',' true))
+}
+to 'CoCube AI object detected' object {
+  return (('_CoCube AI object index' object) > 0)
+}
+to 'CoCube AI object property' object property {
+  local index ('_CoCube AI object index' object)
+  if (index <= 0) { return -1 }
+  local values ''
+  if (property == 'X') { values = _cocube_ai_object_x }
+  if (property == 'Y') { values = _cocube_ai_object_y }
+  if (property == 'width') { values = _cocube_ai_object_width }
+  if (property == 'height') { values = _cocube_ai_object_height }
+  if (values == '') { return -1 }
+  return ((at index ('[data:split]' values ',' true)) + 0)
 }

@@ -15,9 +15,42 @@ const words={
     'Enter a size greater than 0 and no more than 10000.':['宽高应大于 0，且不超过 10000。','El tamaño debe ser mayor que 0 y no superar 10000.'],
     'Camera is off':['摄像头已关闭','Cámara apagada'],'Start camera':['开启摄像头','Activar cámara'],
     'Use your hand or body to control CoCube.':['用手势或身体动作控制 CoCube。','Controla CoCube con gestos o movimientos.'],
+    'Face':['人脸','Cara'],'Objects':['物体','Objetos'],Examples:['示例','Ejemplos'],
+    'Face detected':['识别到人脸','Cara detectada'],'No face detected':['没有识别到人脸','No se detecta una cara'],
+    'No supported object detected':['没有识别到支持的物体','No se detecta un objeto compatible'],
+    'Choose a mode, then start the camera.':['选择识别类型，再开启摄像头。','Elige un modo y activa la cámara.'],
+    'Face position is for the first detected face.':['人脸位置取第一个检测结果。','La posición corresponde a la primera cara detectada.'],
+    'Object position is for the highest-confidence match.':['同类物体取最有把握的一个；坐标范围 0–100。','Para cada clase se usa el resultado más seguro; las coordenadas van de 0 a 100.'],
+    'Coordinates are 0–100; -1 means not detected.':['坐标范围 0–100；没有识别到时返回 -1。','Coordenadas de 0 a 100; -1 indica que no se detecta.'],
+    'Preview works without a robot. Connect CoCube to use AI blocks.':['可以先看识别预览；连接 CoCube 后，积木才能读取结果。','Puedes ver la detección; conecta CoCube para usar los bloques de IA.'],
+    'Add an example to your canvas. Your existing blocks are kept.':['把示例添加到画布，已有积木会保留。','Añade un ejemplo al área de programación; se conservan tus bloques.'],
+    'When a thumb-up gesture is detected':['识别到竖拇指手势时','Al detectar el pulgar arriba'],
+    'When the left hand is raised':['左手举起时','Al levantar la mano izquierda'],
+    'When a face is detected':['识别到人脸时','Al detectar una cara'],
+    'When a cup is detected':['识别到杯子时','Al detectar una taza'],
+    'Hands: thumb up and palm position':['竖拇指控制，读取手心位置','Pulgar arriba y posición de la palma'],
+    'Body: raised left hand and wrist position':['左手举起控制，读取左手腕位置','Mano izquierda levantada y posición de la muñeca'],
+    'Face detection and position':['检测人脸，读取位置','Detección y posición de la cara'],
+    'Cup detection and position':['检测杯子，读取位置','Detección y posición de la taza'],
+    'Plots palm X whenever a hand is detected.':['识别到手时，把手心 X 坐标画在图表里。','Grafica la coordenada X de la palma al detectar una mano.'],
+    'Plots left wrist X whenever a body is detected.':['识别到身体时，把左手腕 X 坐标画在图表里。','Grafica la coordenada X de la muñeca izquierda al detectar una persona.'],
+    'Plots face X whenever a face is detected.':['识别到人脸时，把人脸 X 坐标画在图表里。','Grafica la coordenada X al detectar una cara.'],
+    'Plots cup X whenever a cup is detected.':['识别到杯子时，把杯子 X 坐标画在图表里。','Grafica la coordenada X al detectar una taza.'],
+    'Respond once':['执行一次','Responder una vez'],'Show while detected':['持续判断','Comprobar continuamente'],'Plot position':['查看位置变化','Graficar la posición'],
+    'Waits for the condition to clear before responding again.':['执行后等待条件解除，再响应下一次。','Espera a que deje de cumplirse la condición antes de responder otra vez.'],
+    'Shows a happy face when detected and a sad face otherwise.':['识别到时显示笑脸，没有识别到时显示哭脸。','Muestra una cara feliz al detectar y una triste en caso contrario.'],
+    'Plots the X coordinate while recognition is available.':['识别可用时，把 X 坐标画在图表里。','Grafica la coordenada X mientras la detección está disponible.'],
+    'face detected?':['识别到人脸？','¿cara detectada?'],'face count':['人脸数量','número de caras'],'face _':['人脸 _','cara _'],
+    'object _ detected?':['识别到 _ ？','¿se detecta _ ?'],'object _ _':['物体 _ _','objeto _ _'],
+    width:['宽度','ancho'],height:['高度','alto'],
+    'ai;person':['人','Persona','Person'],'ai;cat':['猫','Gato','Cat'],'ai;dog':['狗','Perro','Dog'],
+    'ai;bottle':['瓶子','Botella','Bottle'],'ai;cup':['杯子','Taza','Cup'],'ai;sports ball':['球','Pelota','Ball'],
+    'ai;book':['书','Libro','Book'],'ai;chair':['椅子','Silla','Chair'],'ai;car':['汽车','Coche','Car'],
+    'ai;bicycle':['自行车','Bicicleta','Bicycle'],'ai;apple':['苹果','Manzana','Apple'],'ai;banana':['香蕉','Plátano','Banana'],
     'Hands':['手势','Manos'],'Body':['身体姿态','Postura corporal'],'Switch camera':['切换摄像头','Cambiar cámara'],
     'Add AI blocks':['添加 AI 积木','Añadir bloques de IA'],'Loading model…':['正在加载模型…','Cargando modelo…'],
     'Show blocks':['查看积木','Ver bloques'],'AI blocks added':['已添加 AI 积木','Bloques de IA añadidos'],
+    'No gesture detected':['没有识别到支持的手势','No se detecta un gesto compatible'],
     'No hand detected':['没有识别到手','No se detecta una mano'],'No body detected':['没有识别到人','No se detecta una persona'],
     'Camera permission was denied.':['未允许使用摄像头，请在权限设置中开启。','Permite el acceso a la cámara en los ajustes.'],
     'No camera is available.':['没有找到可用摄像头。','No se encontró una cámara.'],
@@ -110,7 +143,7 @@ export class LearningPanel {
         this.root.querySelector('nav').setAttribute('aria-label',learningText('Map & AI'));
         this.mapCanvas.setAttribute('aria-label',learningText('Map'));
         this.aiMode.setAttribute('aria-label',learningText('AI vision'));
-        this.updateMapStatus();this.onLocale?.();
+        this.examplesWindow?.remove();this.updateMapStatus();this.onLocale?.();
     }
     show(tab='map') {
         const changed=this.tab!==tab;this.tab=tab;this.opened=true;
@@ -121,12 +154,12 @@ export class LearningPanel {
         this.refreshMap();IDE.resize();this.drawMap();if(changed)this.onTab?.(tab);
     }
     close() {
-        this.settingsWindow?.remove();
+        this.settingsWindow?.remove();this.examplesWindow?.remove();
         this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');
         this.onClose?.();IDE.resize();this.trigger?.focus({preventScroll:true});
     }
     hideForCoding() {
-        this.settingsWindow?.remove();
+        this.settingsWindow?.remove();this.examplesWindow?.remove();
         this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');IDE.resize();
     }
     buildMap() {
@@ -158,8 +191,8 @@ export class LearningPanel {
         this.aiView=document.createElement('section');this.aiView.className='learning-ai';this.aiView.hidden=true;
         const toolbar=document.createElement('div');toolbar.className='learning-toolbar';
         this.aiMode=document.createElement('select');this.aiMode.setAttribute('aria-label',learningText('AI vision'));
-        for(const [value,key] of [['hands','Hands'],['body','Body']]){const option=document.createElement('option');option.value=value;option.dataset.learningText=key;toolbar.append();this.aiMode.append(option);}
-        this.aiMode.onchange=()=>this.onAIMode?.(this.aiMode.value);
+        for(const [value,key] of [['hands','Hands'],['body','Body'],['face','Face'],['objects','Objects']]){const option=document.createElement('option');option.value=value;option.dataset.learningText=key;this.aiMode.append(option);}
+        this.aiMode.onchange=()=>{this.examplesWindow?.remove();this.onAIMode?.(this.aiMode.value);};
         this.cameraSwitch=button('Switch camera',()=>this.onCameraSwitch?.());toolbar.append(this.aiMode,this.cameraSwitch);
         this.cameraStage=document.createElement('div');this.cameraStage.className='learning-camera-stage';
         this.video=document.createElement('video');this.video.muted=true;this.video.playsInline=true;this.video.autoplay=true;
@@ -168,9 +201,34 @@ export class LearningPanel {
         const footer=document.createElement('div');footer.className='learning-footer';
         const actions=document.createElement('div');actions.className='learning-toolbar';
         this.cameraButton=button('Start camera',()=>this.onCamera?.(),'learning-primary');this.aiBlocksButton=button('Add AI blocks',()=>this.onAIBlocks?.());
-        actions.append(this.cameraButton,this.aiBlocksButton);this.aiStatus=document.createElement('p');this.aiStatus.setAttribute('role','status');
-        this.aiStatus.dataset.learningText='Use your hand or body to control CoCube.';footer.append(actions,this.aiStatus);
+        this.examplesButton=button('Examples',()=>this.showExamples(),'learning-examples');
+        actions.append(this.cameraButton,this.aiBlocksButton,this.examplesButton);this.aiStatus=document.createElement('p');this.aiStatus.setAttribute('role','status');
+        this.aiStatus.dataset.learningText='Choose a mode, then start the camera.';
+        this.aiHint=document.createElement('p');this.aiHint.className='learning-ai-hint';
+        footer.append(actions,this.aiStatus,this.aiHint);
         this.aiView.append(toolbar,this.cameraStage,footer);this.root.querySelector('.learning-content').append(this.aiView);
+    }
+    showExamples() {
+        if(this.examplesWindow?.isConnected)return;
+        const body=document.createElement('div');body.className='learning-example-list';
+        const intro=document.createElement('p');intro.textContent=learningText('Add an example to your canvas. Your existing blocks are kept.');body.append(intro);
+        const context=document.createElement('p');context.className='learning-example-context';context.textContent=learningText({hands:'Hands: thumb up and palm position',body:'Body: raised left hand and wrist position',face:'Face detection and position',objects:'Cup detection and position'}[this.aiMode.value]);body.append(context);
+        for(const [kind,title,hint]of [
+            ['once','Respond once','Waits for the condition to clear before responding again.'],
+            ['state','Show while detected','Shows a happy face when detected and a sad face otherwise.'],
+            ['position','Plot position',{hands:'Plots palm X whenever a hand is detected.',body:'Plots left wrist X whenever a body is detected.',face:'Plots face X whenever a face is detected.',objects:'Plots cup X whenever a cup is detected.'}[this.aiMode.value]]]){
+            const item=button(title,async()=>{
+                item.disabled=true;
+                try{const first=await this.onExample?.(kind,this.aiMode.value);this.examplesWindow?.remove();if(innerWidth<900)this.hideForCoding();requestAnimationFrame(()=>first?.scrollIntoView());}
+                catch(error){item.disabled=false;this.aiStatus.textContent=learningText(error.message);this.aiStatus.classList.add('learning-error');}
+            },'learning-example');
+            const help=document.createElement('span');help.textContent=learningText(hint);item.append(help);body.append(item);
+        }
+        const win=new FloatingWindow({title:learningText('Examples'),width:420,height:520,minWidth:280,minHeight:240,body,onClose:()=>{document.removeEventListener('pointerdown',outside,true);this.examplesWindow=null;this.examplesButton.focus({preventScroll:true});}});
+        const outside=event=>{if(!win.contains(event.target)&&event.target!==this.examplesButton)win.remove();};
+        document.addEventListener('pointerdown',outside,true);
+        win.setAttribute('role','dialog');win.setAttribute('aria-label',learningText('Examples'));win.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();win.remove();}});
+        win.classList.add('learning-examples-window');this.examplesWindow=win;win.popUp();win.querySelector('.window__close').setAttribute('aria-label',learningText('Close'));win.querySelector('.learning-example').focus({preventScroll:true});
     }
     error(key) { this.mapError=key;this.mapStatus.textContent=learningText(key);this.mapStatus.classList.add('learning-error'); }
     showMapSettings() {

@@ -1,6 +1,7 @@
 // Real MicroBlocks 3 compiler and native adapter against an emulated board protocol.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+const fs=require('node:fs');
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true});
  try {
@@ -55,7 +56,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.evaluate(()=>MB_connection.vmVersion),Number(process.env.COCUBE_MOCK_VM||421));
   assert(await page.locator('.top-bar__controls-connect').evaluate(e=>e.classList.contains('--is-connected')));
   await page.evaluate(()=>CoCubeLearning.panel.show());
-  const before=await page.evaluate(()=>({indices:[...MB_editor.project.varIndices],runs:mockRuns.length,wire:mockWire.length}));
+  const before=await page.evaluate(()=>({indices:[...MB_editor.project.varIndices],runs:mockRuns.length,wire:mockWire.length,scripts:MB_editor.project.allScripts().length}));
   await page.locator('.learning-map .learning-primary').tap();
   await page.waitForFunction(()=>CoCubeLearning.panel.syncing);
   const mapInstructions=await page.evaluate(()=>{
@@ -66,6 +67,7 @@ const {chromium}=require('playwright');
   assert(mapInstructions.some(i=>i[0]==='waitMillis'),'Map service yields between updates');
   assert(mapInstructions.some(i=>i[0]==='jmpFalse'&&i[1]<0),'Map service contains the actual polling loop');
   const started=await page.evaluate(before=>({indices:[...MB_editor.project.varIndices],wire:mockWire.slice(before.wire),runs:mockRuns.slice(before.runs),service:CoCubeLearning.bridge.services.get('map').id}),before);
+  assert.equal(await page.evaluate(()=>MB_editor.project.allScripts().length),before.scripts,'Map must not insert an internal script into the canvas');
   assert.equal(started.runs.length,1,'Only the telemetry service starts');
   assert.equal(started.runs[0],started.service);
   assert(!started.wire.some(p=>p.op===6||p.op===10||p.op===14),'Adding telemetry must not stop all, clear variables or erase code');
@@ -104,6 +106,17 @@ const {chromium}=require('playwright');
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(start=>mockWire.slice(start).filter(p=>p.op===8).length,paused),0,'File transfer pauses host sensor writes');
   await page.evaluate(()=>{MB_connection.fileTransferProgress=null;CoCubeLearning.bridge.stopAI();});
+  const migrated=await page.evaluate(async oldAI=>{
+    const editor=MB_editor,project=editor.project;
+    project.addLibraryFromString(oldAI,'CoCube AI');
+    const oldHelper=MB_Parser.blockFor([['_CoCube AI receive']]);editor.addBlockToScriptsAt(oldHelper,10,10);
+    const user=MB_Parser.blockFor([['led_displayImage',"'happy'"]]);editor.addBlockToScriptsAt(user,200,80);editor.updateProject();
+    const indices=[...project.varIndices];await CoCubeLearning.bridge.addAIBlocks(false);await editor.saveBeforeRun();
+    return {version:project.libraryNamed('CoCube AI').version,indicesPreserved:indices.every(([name,id])=>project.varIndices.get(name)===id),
+      helperVisible:editor.scriptsPane().children.includes(oldHelper),userPreserved:editor.scriptsPane().children.includes(user),
+      newBlock:project.libraryNamed('CoCube AI').blockList.includes('CoCube AI object detected')};
+  },fs.readFileSync('test/fixtures/CoCube-AI-v1.ubl','utf8'));
+  assert.deepEqual(migrated,{version:[1,1],indicesPreserved:true,helperVisible:false,userPreserved:true,newBlock:true},'Old AI project upgrades without replacing user scripts or variable slots');
   await page.evaluate(()=>CoCubeLearning.panel.close());
   await page.locator('[data-editor-switch="icon"]').click();
   await page.waitForFunction(()=>CoCubeAndroid.iconActive()&&!document.querySelector('.cocube-mb3-transition'));

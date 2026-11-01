@@ -86,17 +86,35 @@ export class CoCubeVision {
         const active=this.phase!=='off';this.panel.cameraButton.dataset.learningText=active?'Stop':'Start camera';this.panel.cameraButton.textContent=learningText(this.panel.cameraButton.dataset.learningText);
         this.panel.cameraSwitch.disabled=this.phase==='starting'||this.phase==='loading';
         this.indicator.hidden=!active;this.indicator.setAttribute('aria-label',learningText('AI vision'));
-        let key=this.errorKey||this.phase==='off'&&'Use your hand or body to control CoCube.'||this.phase==='loading'&&'Loading model…'||this.phase==='starting'&&'Starting camera…';
-        if(!key){const s=this.snapshot;key=this.panel.aiMode.value==='hands'?s?.hand?GESTURE_TEXT[s.gestureID]||'Hand detected':'No hand detected':
-            !s?.body?'No body detected':s.leftRaised&&s.rightRaised?'Both hands raised':s.leftRaised?'Left hand raised':s.rightRaised?'Right hand raised':'Body detected';}
+        let key=this.errorKey||this.phase==='off'&&'Choose a mode, then start the camera.'||this.phase==='loading'&&'Loading model…'||this.phase==='starting'&&'Starting camera…';
+        if(!key){const s=this.snapshot,mode=this.panel.aiMode.value;
+            if(mode==='hands')key=s?.hand?GESTURE_TEXT[s.gestureID]||'Hand detected':'No hand detected';
+            else if(mode==='body')key=!s?.body?'No body detected':s.leftRaised&&s.rightRaised?'Both hands raised':s.leftRaised?'Left hand raised':s.rightRaised?'Right hand raised':'Body detected';
+            else if(mode==='face')key=s?.faceCount?'Face detected':'No face detected';
+            else key=s?.objects?.length?null:'No supported object detected';
+            if(!key)key=[...new Set(s.objects.map(o=>learningText('ai;'+o.label)))].join(' · ');
+        }
+        this.panel.aiHint.textContent=learningText(!MB_connection.connectedToBoard()?'Preview works without a robot. Connect CoCube to use AI blocks.':
+            this.panel.aiMode.value==='objects'?'Object position is for the highest-confidence match.':this.panel.aiMode.value==='face'?'Face position is for the first detected face.':'Coordinates are 0–100; -1 means not detected.');
         this.panel.aiStatus.textContent=learningText(key);this.panel.aiStatus.classList.toggle('learning-error',!!this.errorKey);
     }
     draw() {
         if(!this.panel.opened||this.panel.tab!=='ai')return;
         const canvas=this.panel.cameraCanvas,width=this.panel.cameraStage.clientWidth,height=this.panel.cameraStage.clientHeight,ratio=devicePixelRatio||1;
         canvas.width=width*ratio;canvas.height=height*ratio;const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);
-        const s=this.snapshot;if(!s?.points?.length)return;
+        const s=this.snapshot;if(!s)return;
         const frame=fitMap(this.panel.video.videoWidth||640,this.panel.video.videoHeight||480,width,height);
+        if(s.boxes?.length){
+            ctx.lineWidth=2.5;ctx.strokeStyle='#fed722';ctx.font='600 15px system-ui';
+            for(const box of s.boxes){
+                const x=frame.x+box.left*frame.width,y=frame.y+box.top*frame.height,w=box.boxWidth*frame.width,h=box.boxHeight*frame.height;
+                ctx.strokeRect(x,y,w,h);
+                const text=learningText(box.label?'ai;'+box.label:'Face'),tw=ctx.measureText(text).width+12,ty=Math.max(frame.y,y-24);
+                ctx.fillStyle='#fed722';ctx.fillRect(x,ty,tw,24);ctx.fillStyle='#2d3143';ctx.fillText(text,x+6,ty+17);
+            }
+            return;
+        }
+        if(!s.points?.length)return;
         const points=s.points.map(p=>({x:frame.x+(s.mirrored?1-p.x:p.x)*frame.width,y:frame.y+p.y*frame.height,visible:(p.visibility??1)>=0.6}));
         ctx.strokeStyle='#fed722';ctx.lineWidth=2.5;ctx.lineCap='round';
         for(const line of s.mode==='hands'?HAND_LINES:BODY_LINES){ctx.beginPath();let down=false;for(const i of line){const p=points[i];if(!p?.visible){down=false;continue;}if(!down)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);down=true;}ctx.stroke();}

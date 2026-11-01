@@ -1,5 +1,6 @@
 import {LearningPanel,learningText,installLearningTranslations} from './mb3LearningPanel.js';
 import {LearningRobotBridge} from './mb3RobotBridge.js';
+import {learningExample} from './mb3LearningExamples.js';
 import {CoCubeVision} from './mb3Vision.js';
 
 function initializeLearning() {
@@ -15,6 +16,12 @@ function initializeLearning() {
     panel.onAIBlocks=async()=>{
         try{await bridge.addAIBlocks();if(innerWidth<900)panel.hideForCoding();}
         catch(error){panel.aiStatus.textContent=learningText(error.message);panel.aiStatus.classList.add('learning-error');}
+    };
+    panel.onExample=async(kind,mode)=>{
+        await bridge.addAIBlocks();const editor=MB_editor;editor.updateProject();editor.storeUndoState();
+        let first;let bottom=Math.max(40,...editor.scriptsPane().children.filter(b=>b instanceof BlockMorph).map(b=>b.bottom()-editor.scriptsPane().top()+40));
+        for(const code of learningExample(kind,mode)){const b=MB_Parser.blockFor(code);editor.addBlockToScriptsAt(b,40,bottom);first??=b;bottom+=b.height()+40;}
+        editor.scriptChanged();return first;
     };
     panel.onSync=()=>bridge.toggleMap();
     panel.onClose=()=>bridge.reset();panel.onSuspend=()=>bridge.reset();panel.onProject=()=>bridge.reset();
@@ -39,7 +46,7 @@ function initializeLearning() {
         if(panel.opened){panel.refreshMap();panel.updateMapStatus();panel.drawMap();}
     },250);
     document.addEventListener('pointerdown',event=>{
-        if(panel.opened&&panel.root.contains(event.target))GP.delegateKeyboardEvents=true;
+        if(panel.opened&&(panel.root.contains(event.target)||panel.examplesWindow?.contains(event.target)))GP.delegateKeyboardEvents=true;
         else GP.delegateKeyboardEvents=false;
     },true);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)panel.onSuspend?.();});

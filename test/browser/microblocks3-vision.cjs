@@ -46,7 +46,7 @@ const dir='artifacts/map-ai-qa';
   await page.waitForFunction(()=>CoCubeLearning.vision.snapshot?.body,null,{timeout:60000});
   await page.screenshot({path:`${dir}/ai-body-desktop.png`});
   assert.equal(await page.evaluate(()=>qaStreams[0].getTracks().every(t=>t.readyState==='ended')),true);
-  await page.locator('.learning-ai .learning-toolbar button').last().tap();
+  await page.locator('.learning-ai button[data-learning-text="Add AI blocks"],.learning-ai button[data-learning-text="Show blocks"]').tap();
   await page.waitForFunction(()=>!!MB_editor.project.libraryNamed('CoCube AI'));
   const compilation=await page.evaluate(()=>{
    const library=MB_editor.project.libraryNamed('CoCube AI');
@@ -61,7 +61,7 @@ const dir='artifacts/map-ai-qa';
   await page.setViewportSize({width:740,height:360});await page.evaluate(()=>{GetText.setLocale('zh-chs');CoCubeLearning.panel.show('ai');});
   await page.waitForFunction(()=>GetText.currentLocale==='zh-chs');await page.waitForTimeout(200);
   await page.screenshot({path:`${dir}/ai-body-phone.png`});
-  await page.locator('.learning-ai .learning-toolbar button').last().tap();
+  await page.locator('.learning-ai button[data-learning-text="Add AI blocks"],.learning-ai button[data-learning-text="Show blocks"]').tap();
   assert.equal(await page.evaluate(()=>CoCubeLearning.panel.opened),false);
   assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'running','Returning to code keeps recognition active');
   await page.locator('.learning-ai-indicator').tap();

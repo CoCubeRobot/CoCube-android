@@ -27,3 +27,34 @@ test('gesture and raised-hand events debounce while position remains responsive'
     assert.equal(stable.update({...changed,hand:false,body:false},250).gestureID,0);
     assert.equal(stable.update({...changed,hand:false,body:false},250).leftRaised,false);
 });
+
+test('face boxes use pixel dimensions, clip bounds and follow the mirrored preview',()=>{
+    const result={imageWidth:640,imageHeight:480,detections:[{boundingBox:{originX:64,originY:48,width:128,height:144},categories:[{score:.95}]}]};
+    const normal=visionSnapshot('face',result),mirror=visionSnapshot('face',result,true);
+    assert.equal(normal.faceCount,1);assert.equal(normal.faceX,20);assert.equal(normal.faceY,25);assert.equal(normal.faceWidth,20);assert.equal(normal.faceHeight,30);assert.equal(mirror.faceX,80);
+    assert.equal(visionSnapshot('face',{...result,detections:[]}).faceX,-1);
+    assert.equal(visionSnapshot('face',{...result,imageWidth:0}).faceCount,0);
+    assert.equal(visionSnapshot('face',{...result,detections:[{...result.detections[0],categories:[{score:.2}]}]}).faceCount,0);
+});
+test('object results keep stable class keys, confidence order and reject unsupported or invalid boxes',()=>{
+    const box={originX:20,originY:30,width:40,height:50};
+    const result={imageWidth:100,imageHeight:100,detections:[
+        {boundingBox:box,categories:[{categoryName:'cat',score:.7}]},
+        {boundingBox:box,categories:[{categoryName:'cat',score:.95}]},
+        {boundingBox:box,categories:[{categoryName:'dog',score:.1}]},
+        {boundingBox:box,categories:[{categoryName:'unknown',score:.99}]},
+        {boundingBox:{...box,width:-1},categories:[{categoryName:'cup',score:.9}]}
+    ]};
+    const s=visionSnapshot('objects',result,true);
+    assert.equal(s.objects.length,2);assert.equal(s.objects[0].score,.95);assert.equal(s.objects[0].x,60);
+    assert.equal(s.objects[0].label,'cat');assert.equal(s.faceCount,0);assert.equal(s.hand,false);assert.equal(s.body,false);
+});
+
+test('a hand returning after loss does not briefly reuse the previous gesture',()=>{
+    const stable=new VisionStabilizer(200);
+    stable.update({hand:true,body:false,gestureID:3,leftRaised:false,rightRaised:false},0);
+    stable.update({hand:false,body:false,gestureID:0,leftRaised:false,rightRaised:false},100);
+    const returning={hand:true,body:false,gestureID:2,leftRaised:false,rightRaised:false};
+    assert.equal(stable.update(returning,150).gestureID,0);
+    assert.equal(stable.update(returning,360).gestureID,2);
+});

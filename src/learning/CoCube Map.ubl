@@ -1,11 +1,10 @@
 module 'CoCube Map'
 author 'CoCube'
-version 1 0
+version 1 1
 depends CoCube
 variables _cocube_map_lease
 description 'Show a connected CoCube on the map in the CoCube MicroBlocks 3 editor.'
 
-  spec ' ' 'CoCube map sync' 'show CoCube on map'
 
 to 'CoCube map sync' {
   repeatUntil (_cocube_map_lease <= 0) {
