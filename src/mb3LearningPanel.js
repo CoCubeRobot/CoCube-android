@@ -159,16 +159,16 @@ export class LearningPanel {
         this.root.hidden=false;document.querySelector('.ide').classList.add('learning-open');
         this.mapView.hidden=tab!=='map';this.aiView.hidden=tab!=='ai';
         this.mapTab.setAttribute('aria-selected',String(tab==='map'));this.aiTab.setAttribute('aria-selected',String(tab==='ai'));
-        this.refreshMap();IDE.resize();this.drawMap();if(changed)this.onTab?.(tab);
+        this.refreshMap();IDE.resize();this.drawMap();if(changed)this.onTab?.(tab);this.onViewChange?.();
     }
     close() {
         this.settingsWindow?.remove();this.examplesWindow?.remove();
         this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');
-        this.onClose?.();IDE.resize();this.trigger?.focus({preventScroll:true});
+        this.onClose?.();this.onViewChange?.();IDE.resize();this.trigger?.focus({preventScroll:true});
     }
     hideForCoding() {
         this.settingsWindow?.remove();this.examplesWindow?.remove();
-        this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');IDE.resize();
+        this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');this.onViewChange?.();IDE.resize();
     }
     buildMap() {
         this.mapView=document.createElement('section');this.mapView.className='learning-map';

@@ -64,7 +64,7 @@ const dir='artifacts/map-ai-qa';
   await page.locator('.learning-ai button[data-learning-text="Add AI blocks"],.learning-ai button[data-learning-text="Show blocks"]').tap();
   assert.equal(await page.evaluate(()=>CoCubeLearning.panel.opened),false);
   assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'running','Returning to code keeps recognition active');
-  await page.locator('.learning-ai-indicator').tap();
+  await page.locator('[data-learning-tab=ai]').tap();
   await page.locator('.learning-close').tap();
   assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'off');
   assert.equal(await page.evaluate(()=>qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),true);

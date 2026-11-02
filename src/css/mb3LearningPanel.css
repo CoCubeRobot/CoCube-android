@@ -59,7 +59,7 @@
  .learning-map-settings{grid-column:2;grid-row:2;align-self:start;z-index:1}
  .learning-map:has(.learning-map-settings:not([hidden])) .learning-footer{display:none}
 }
-@media(max-width:550px){
+@media(max-width:1000px){
  .top-bar{height:96px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:48px 48px}
  .top-bar__logo{grid-column:1;grid-row:1;box-sizing:border-box;display:flex;align-items:center;padding:6px}
  .top-bar__logo img{width:76px}
@@ -69,6 +69,8 @@
  .top-bar__controls{grid-column:2;grid-row:2;justify-content:flex-end;margin-left:0;padding:0 8px;border-top:1px solid var(--color-blue-grey-700)}
  .top-bar__separator{margin:0 2px}
  .learning-panel{inset:96px 0 0}
+}
+@media(max-width:550px){
  .learning-map,.learning-ai{display:flex;padding:10px;gap:10px}
  .learning-map-stage,.learning-camera-stage{min-height:120px}
 }
@@ -120,3 +122,30 @@
 /* Keep the simulator over the canvas and under native menus/dialogs. */
 .cocube-boardie-panel{z-index:5!important}
 @media(max-width:899px){body:has(.learning-open) .cocube-boardie-panel{visibility:hidden}}
+
+/* Learning controls share the native graph's colors, height and selected state. */
+.learning-topbar-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.learning-topbar-button{width:auto;gap:7px;padding:0 10px;border-radius:6px;font:500 16px system-ui;white-space:nowrap;cursor:pointer;touch-action:manipulation;flex-shrink:0}
+.learning-topbar-button svg{flex-shrink:0}
+.learning-topbar-button:focus-visible{outline:2px solid var(--color-yellow-action);outline-offset:3px}
+@media(min-width:551px) and (max-width:1000px){.learning-panel{top:96px}}
+@media(max-width:550px){
+ .top-bar__controls{grid-column:1 / -1;gap:6px;padding:0 8px}
+ .top-bar__controls-progress:not([style]){display:none}
+ .top-bar__controls-connect-label{display:none}
+ .top-bar__title{grid-column:1 / -1;grid-row:3;max-width:none;min-width:0}
+ .top-bar:has(.top-bar__title.--has-title){height:120px;grid-template-rows:48px 48px 24px}
+ .top-bar__title.--has-title{font-size:14px;border-top:1px solid var(--color-blue-grey-700)}
+ .ide:has(.top-bar__title.--has-title) .learning-panel{top:120px}
+ .learning-topbar-tools{gap:6px}
+ .learning-topbar-button{padding:0 7px;gap:5px}
+}
+@media(max-width:360px){.top-bar__controls,.learning-topbar-tools{gap:4px}.learning-topbar-button{padding:0 5px}}
+
+.learning-topbar-button[aria-pressed=true]{color:var(--color-blue-grey-900);background:var(--color-yellow-action)}
+@media(hover:none){.learning-topbar-button:not([aria-pressed=true]):hover{color:var(--color-blue-grey-50);background:var(--color-blue-grey-700)}}
+@media(min-width:551px) and (max-width:1000px){.top-bar__logo img{width:120px}.top-bar__title{max-width:140px}}
+
+.learning-topbar-button{position:relative}
+.learning-camera-active{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--color-boolean-green);pointer-events:none}
+.learning-camera-active[hidden]{display:none}

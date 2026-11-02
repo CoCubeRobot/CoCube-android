@@ -48,8 +48,7 @@ function initializeLearning() {
     panel.onClose=()=>bridge.reset();panel.onSuspend=()=>bridge.reset();panel.onProject=()=>bridge.reset();
     const stopAll=MB_Editor.prototype.stopAll;
     MB_Editor.prototype.stopAll=function(...args){bridge.reset();return stopAll.apply(this,args);};
-    const entry={label:()=>learningText('Map & AI'),action:()=>panel.show('map')};
-    Menus.project.items.splice(2,0,entry,{label:'-'});
+    installLearningToolbar(panel,vision);
     let main=MB_editor.project.main;
     const changeLanguage=MB_Editor.prototype.updateAfterLanguageChange;
     MB_Editor.prototype.updateAfterLanguageChange=async function(...args){
@@ -92,4 +91,34 @@ function installLearningGraphGaps(){
             this.ctx.stroke();
         });
     };
+}
+
+// Use the same control group as the native graph, without overlaying the canvas.
+function installLearningToolbar(panel,vision){
+    const icons={map:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z"/><path d="M9 3v16M15 5v16"/>',
+        ai:'<path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/>'};
+    const group=document.createElement('div');group.className='learning-topbar-tools';
+    const controls=IDE.controlsButtons,graph=controls.querySelector('.--graph');
+    graph.after(group);
+    panel.root.id='cocube-learning-panel';
+    for(const [tab,key]of [['map','Map'],['ai','AI vision']]){
+        const b=document.createElement('button');b.type='button';b.className='top-bar__button-rounded learning-topbar-button';
+        b.dataset.learningTab=tab;b.setAttribute('aria-controls',panel.root.id);
+        b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">'+icons[tab]+'</svg><span></span>';
+        b.onclick=()=>{Menus.close();panel.trigger=b;if(panel.opened&&panel.tab===tab)panel.close();else panel.show(tab);};
+        if(tab==='ai'){
+            // Keep the existing camera lifecycle indicator on this entry, rather
+            // than adding a second AI button to the file/language controls.
+            const status=document.createElement('span');status.className='learning-camera-active';status.hidden=vision.indicator.hidden;
+            vision.indicator.remove();vision.indicator=status;b.append(status);
+        }
+        group.append(b);
+    }
+    const update=()=>{for(const b of group.children){const key=b.dataset.learningTab==='map'?'Map':'AI vision';
+        const active=panel.opened&&panel.tab===b.dataset.learningTab;
+        b.querySelector('span').textContent=learningText(key);b.setAttribute('aria-label',learningText(key));
+        b.setAttribute('aria-expanded',String(active));b.setAttribute('aria-pressed',String(active));b.classList.toggle('--is-active',active);
+    }};
+    const locale=panel.onLocale;panel.onLocale=(...args)=>{locale?.(...args);update();};
+    panel.onViewChange=update;update();
 }
