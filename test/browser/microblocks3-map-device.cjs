@@ -114,9 +114,9 @@ const fs=require('node:fs');
     const indices=[...project.varIndices];await CoCubeLearning.bridge.addAIBlocks(false);await editor.saveBeforeRun();
     return {version:project.libraryNamed('CoCube AI').version,indicesPreserved:indices.every(([name,id])=>project.varIndices.get(name)===id),
       helperVisible:editor.scriptsPane().children.includes(oldHelper),userPreserved:editor.scriptsPane().children.includes(user),
-      newBlock:project.libraryNamed('CoCube AI').blockList.includes('CoCube AI object detected')};
+      newBlock:project.libraryNamed('CoCube AI').blockList.includes('CoCube AI object detected')&&project.libraryNamed('CoCube AI').blockList.includes('CoCube AI mode available')};
   },fs.readFileSync('test/fixtures/CoCube-AI-v1.ubl','utf8'));
-  assert.deepEqual(migrated,{version:[1,1],indicesPreserved:true,helperVisible:false,userPreserved:true,newBlock:true},'Old AI project upgrades without replacing user scripts or variable slots');
+  assert.deepEqual(migrated,{version:[1,2],indicesPreserved:true,helperVisible:false,userPreserved:true,newBlock:true},'Old AI project upgrades without replacing user scripts or variable slots');
   await page.evaluate(()=>CoCubeLearning.panel.close());
   await page.locator('[data-editor-switch="icon"]').click();
   await page.waitForFunction(()=>CoCubeAndroid.iconActive()&&!document.querySelector('.cocube-mb3-transition'));

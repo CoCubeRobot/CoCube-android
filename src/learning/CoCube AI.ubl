@@ -1,7 +1,8 @@
 module 'CoCube AI'
 author 'CoCube'
-version 1 1
-variables _cocube_ai_lease _cocube_ai_hand _cocube_ai_body _cocube_ai_gesture _cocube_ai_gesture_name _cocube_ai_angle _cocube_ai_left_raised _cocube_ai_right_raised _cocube_ai_hand_x _cocube_ai_hand_y _cocube_ai_body_x _cocube_ai_body_y _cocube_ai_face_count _cocube_ai_face_x _cocube_ai_face_y _cocube_ai_face_width _cocube_ai_face_height _cocube_ai_object_labels _cocube_ai_object_x _cocube_ai_object_y _cocube_ai_object_width _cocube_ai_object_height
+version 1 2
+variables _cocube_ai_lease _cocube_ai_hand _cocube_ai_body _cocube_ai_gesture _cocube_ai_gesture_name _cocube_ai_angle _cocube_ai_left_raised _cocube_ai_right_raised _cocube_ai_hand_x _cocube_ai_hand_y _cocube_ai_body_x _cocube_ai_body_y _cocube_ai_face_count _cocube_ai_face_x _cocube_ai_face_y _cocube_ai_face_width _cocube_ai_face_height _cocube_ai_object_labels _cocube_ai_object_x _cocube_ai_object_y _cocube_ai_object_width _cocube_ai_object_height _cocube_ai_mode
+choices ai_modes 'ai;hands' 'ai;body' 'ai;face' 'ai;objects'
 choices ai_gestures 'ai;palm' 'ai;fist' 'ai;thumb up' 'ai;thumb down' 'ai;victory' 'ai;pointing up' 'ai;I love you'
 choices ai_objects 'ai;person' 'ai;cat' 'ai;dog' 'ai;bottle' 'ai;cup' 'ai;sports ball' 'ai;book' 'ai;chair' 'ai;car' 'ai;bicycle' 'ai;apple' 'ai;banana'
 choices ai_face_properties X Y width height
@@ -11,6 +12,7 @@ choices ai_body_parts 'ai;nose' 'ai;left shoulder' 'ai;right shoulder' 'ai;left 
 description 'Camera recognition runs on the connected phone or computer. Results are valid only while the editor is connected and recognition is active. Coordinates are 0-100 across the camera image; -1 means unavailable.'
 
   spec 'r' 'CoCube AI available' 'AI recognition available?'
+  spec 'r' 'CoCube AI mode available' '_ recognition available?' 'menu.ai_modes' 'ai;hands'
   spec 'r' 'CoCube AI hand detected' 'hand detected?'
   spec 'r' 'CoCube AI body detected' 'body detected?'
   space
@@ -39,6 +41,7 @@ to '_CoCube AI receive' {
   }
 }
 to 'CoCube AI available' { return (_cocube_ai_lease > 0) }
+to 'CoCube AI mode available' mode { return (and ('CoCube AI available') (_cocube_ai_mode == mode)) }
 to 'CoCube AI hand detected' { return (and ('CoCube AI available') _cocube_ai_hand) }
 to 'CoCube AI body detected' { return (and ('CoCube AI available') _cocube_ai_body) }
 to 'CoCube AI gesture is' gesture {

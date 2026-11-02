@@ -30,7 +30,7 @@ smallvm worktree 在 `../../mb_official/smallvm_mobile-mb3-experiment`。
 - ICON 加载完成、运动及夹爪积木出现后才结束切换遮罩。
 - 两个编辑器使用现有 Android USB / BLE 实现，切换前关闭连接与旧消息循环。
 - 切换按钮在工具栏正常布局中，中英西语随当前语言更新。
-- 此快照没有 Boardie 生成运行文件，实验版隐藏 Boardie 入口。
+- Web 已恢复原生 Boardie 入口，使用项目内置的真实 WASM VM411。物理连接仍保留固件版本检查；Boardie 随网页构建更新。
 
 ## 验证
 
@@ -141,3 +141,33 @@ COCUBE_TEST_URL=http://127.0.0.1:4247 node test/browser/microblocks3-ai-expanded
 测试图片放在忽略目录 `artifacts/map-ai-qa/`：`thumb_up.jpg`、`pose.jpg`、`face.jpg`、`objects.jpg`，分别来自 `https://storage.googleapis.com/mediapipe-assets/thumb_up.jpg`、`pose.jpg`、`portrait.jpg`、`cats_and_dogs.jpg`。摄像头管线测试额外需要 ffmpeg。浏览器回归覆盖三种屏幕尺寸、中英西、深色模式、权限拒绝、关闭释放、旧版库升级；截图仅用 Playwright，未使用系统录屏。
 
 本轮验收：核心 Node 回归 36/36、地图服务/旧库升级、原生摄像头管线与真实 VM、四模型扩展回归全部通过；实际查看中英西小屏横竖屏、目标框和深色截图。语言切换检查包含物体判断/位置下拉参数保留，示例添加检查包含自动滚动可见。测试浏览器未发现页面异常、未知操作码、chunk 错误或跨站模型请求。
+
+## 2026-11-02：AI 示例修正与执行测试
+
+本轮只更新 MicroBlocks 3 实验 Web。问题实测记录见 `AI-EXAMPLES-AUDIT-20261102.md`；修正清单见 `TODO-AI-EXAMPLES-20261102.md`。之前的验收没有覆盖原示例的全部屏幕状态，本轮补上。
+
+- “执行一次”显示笑脸 350 ms 后清屏，条件解除后才再次触发。
+- “持续判断”只在检测状态改变时画笑脸／哭脸；摄像头关闭或数据失效时清屏。新增模式可用积木，避免不活动的模式抢屏。
+- 同一模式的屏幕程序共享屏幕，示例明确提示一次运行一个；不自动删除、停止用户其他程序。
+- 人脸示例只检测人脸，不判断表情或身份。物体示例可以选择 12 类目标。人脸和物体需连续检测 200 ms 才确认，丢失立即失效；位置取当前帧。
+- 位置示例产生数据后打开原生图表，缺失样本留空并断线，不绘制无效手腕坐标。按完整积木堆边界排列示例。
+- 模拟板默认避开积木栏和 AI 操作按钮，并位于菜单／弹窗下方。小屏打开地图／AI 面板时暂时隐藏，回画布后恢复；隐藏期间 VM 继续工作。
+- Boardie 使用原生 iframe 连接及默认 VM 调度。添加 AI 库等待初始代码下载完成；虚拟端口使用带标记的 ping 确认排空。没有修改 VM 二进制。
+
+需要 Node 20+ 和本机 Chrome；摄像头管线测试还需要 ffmpeg。开发依赖包含固定版本 Playwright。先运行 `npm run build`，再保持 `npm run preview -- --host 127.0.0.1 --port 4247` 开启；另一个终端运行：
+
+```sh
+npm run test:ai
+```
+
+命令先下载／校验官方测试图片，再依次执行：
+
+| 命令 | 检查 |
+| --- | --- |
+| `npm run test:ai:vm` | 原生 Boardie：四模式 × 三类生成示例，真实屏幕像素、重复触发、失效清屏、模式隔离、图表恢复、排列、关闭再打开 |
+| `npm run test:ai:models` | 四个真实本地模型，虚拟串口接真实 VM，检测／丢失／恢复和积木读取 |
+| `npm run test:ai:boardie-models` | 四个真实模型接原生 Boardie，保留默认 VM 调度 |
+| `npm run test:ai:ui` | 四模式 × 中英西／三种尺寸，触摸关闭、外部点击、滚动、物体选择及生成参数 |
+| `npm run test:ai:camera` | Chromium 原生 getUserMedia 管线，手势丢失／恢复、真实 VM 看门狗及摄像头释放 |
+
+截图保存在 `artifacts/map-ai-qa/`，没有申请系统录屏权限。执行测试的传感器样本是明确的输入夹具，VM 回执和屏幕输出由真实 WASM VM 生成。摄像头输入为官方图片或本地生成视频，未验证物理摄像头或真实 CoCube 运动。Boardie 是可拖动的桌面模拟板，不模拟小车运动、定位垫、夹爪或 ToF 等实体传感器。

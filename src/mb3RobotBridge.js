@@ -30,6 +30,9 @@ export class LearningRobotBridge {
         this.timer=setInterval(()=>this.tick(),150);this.aiEpoch=0;
     }
     async addLibrary(name,text,select=false) {
+        // A ping precedes the initial code download. Importing here while that
+        // download is active starts two stores sharing one CRC slot.
+        if(MB_connection.coCubeLearningConnection)await MB_connection.coCubeLearningConnection;
         const editor=MB_editor,project=editor.project;
         const existing=project.libraryNamed(name);
         const version=(text.match(/^version (.+)$/m)?.[1]||'1 0').split(/\s+/).map(Number);
@@ -122,7 +125,7 @@ export class LearningRobotBridge {
     }
     stopAI() {this.aiEpoch++;this.latestAI=null;this.stopService('ai');}
     aiValues(snapshot) {
-        return {_cocube_ai_hand:!!snapshot.hand,_cocube_ai_body:!!snapshot.body,_cocube_ai_gesture:snapshot.gestureID,
+        return {_cocube_ai_mode:'ai;'+snapshot.mode,_cocube_ai_hand:!!snapshot.hand,_cocube_ai_body:!!snapshot.body,_cocube_ai_gesture:snapshot.gestureID,
             _cocube_ai_gesture_name:learningText(GESTURE_TEXT[snapshot.gestureID]),_cocube_ai_angle:snapshot.angle,
             _cocube_ai_left_raised:!!snapshot.leftRaised,_cocube_ai_right_raised:!!snapshot.rightRaised,
             _cocube_ai_hand_x:snapshot.handX,_cocube_ai_hand_y:snapshot.handY,_cocube_ai_body_x:snapshot.bodyX,_cocube_ai_body_y:snapshot.bodyY,

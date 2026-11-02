@@ -16,7 +16,14 @@
     "test": "node --test test/*.test.mjs",
     "preview": "vite preview",
     "sync:mb3": "node scripts/sync-mb3.mjs",
-    "prebuild": "npm run sync:mb3"
+    "prebuild": "npm run sync:mb3",
+    "test:ai:fixtures": "node scripts/fetch-ai-test-fixtures.mjs",
+    "test:ai:vm": "node test/browser/microblocks3-ai-examples-vm.cjs",
+    "test:ai:models": "node test/browser/microblocks3-ai-expanded.cjs",
+    "test:ai:ui": "node test/browser/microblocks3-learning-ui.cjs",
+    "test:ai:camera": "node test/browser/microblocks3-camera-vm.cjs",
+    "test:ai": "npm run test:ai:fixtures && npm run test:ai:vm && npm run test:ai:models && npm run test:ai:boardie-models && npm run test:ai:ui && npm run test:ai:camera",
+    "test:ai:boardie-models": "COCUBE_TEST_NATIVE_BOARDIE=1 node test/browser/microblocks3-ai-expanded.cjs"
   },
   "dependencies": {
     "@capacitor-community/bluetooth-le": "^6.0.2",
@@ -32,6 +39,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "latest",
+    "playwright": "1.64.1",
     "vite": "^5.4.2"
   },
   "author": "",

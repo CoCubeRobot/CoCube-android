@@ -9,7 +9,7 @@ self.onmessage=async event=>{
                 hands:[GestureRecognizer,'gesture_recognizer.task',{numHands:1,minHandDetectionConfidence:0.6}],
                 body:[PoseLandmarker,'pose_landmarker_lite.task',{numPoses:1,minPoseDetectionConfidence:0.6}],
                 face:[FaceDetector,'face_detector.tflite',{minDetectionConfidence:0.6}],
-                objects:[ObjectDetector,'object_detector.tflite',{scoreThreshold:0.55,maxResults:5}]
+                objects:[ObjectDetector,'object_detector.tflite',{scoreThreshold:0.55,maxResults:12,categoryAllowlist:['person','cat','dog','bottle','cup','sports ball','book','chair','car','bicycle','apple','banana']}]
             };
             const [Type,file,settings]=configurations[mode];
             const options={baseOptions:{modelAssetPath:message.base+file,delegate:mode==='objects'?'CPU':'GPU'},runningMode:'IMAGE',...settings};

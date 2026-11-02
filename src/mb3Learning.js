@@ -1,12 +1,32 @@
 import {LearningPanel,learningText,installLearningTranslations} from './mb3LearningPanel.js';
 import {LearningRobotBridge} from './mb3RobotBridge.js';
 import {learningExample} from './mb3LearningExamples.js';
+import {installBoardieDrain,installBoardiePresentation} from './mb3Boardie.js';
 import {CoCubeVision} from './mb3Vision.js';
 
 function initializeLearning() {
     if(window.CoCubeLearning)return;
     installLearningTranslations();
+    // The pinned integration hid this entry because its snapshot omits generated
+    // VM assets. Our Web build supplies the existing bundled Boardie runtime.
+    if(!window.CoCubeMB3Platform?.native&&!Menus.connection.items.some(i=>i.label==='open Boardie'))
+        Menus.connection.items.push({label:'open Boardie',action:()=>GP.apiCall('board.connect',['Boardie'])});
+    installLearningGraphGaps();
+    installBoardieDrain(MB_Connection,MB_CodeManager);
+    const connected=MB_Connection.prototype.justConnected;
+    MB_Connection.prototype.justConnected=function(...args){
+        const preparing=connected.apply(this,args);this.coCubeLearningConnection=preparing;
+        return preparing.finally(()=>{if(this.coCubeLearningConnection===preparing)this.coCubeLearningConnection=null;});
+    };
+    const checkVersion=MB_Connection.prototype.checkVmVersion;
+    MB_Connection.prototype.checkVmVersion=function(...args){
+        // Boardie is supplied by this build; firmware-install prompts cannot update
+        // it. Retain the native version check for every physical connection.
+        if(this.portName==='boardie'){console.info('Bundled Boardie VM '+this.vmVersion);return false;}
+        return checkVersion.apply(this,args);
+    };
     const panel=new LearningPanel(),bridge=new LearningRobotBridge(panel),vision=new CoCubeVision(panel);window.CoCubeLearning={panel,bridge,vision};
+    installBoardiePresentation(panel);
     vision.onResult=snapshot=>bridge.updateAI(snapshot);vision.onStop=()=>bridge.stopAI();
     bridge.onReset=()=>vision.stop();
     // A board helper ending invalidates its data; the local camera preview
@@ -17,12 +37,13 @@ function initializeLearning() {
         try{await bridge.addAIBlocks();if(innerWidth<900)panel.hideForCoding();}
         catch(error){panel.aiStatus.textContent=learningText(error.message);panel.aiStatus.classList.add('learning-error');}
     };
-    panel.onExample=async(kind,mode)=>{
+    panel.onExample=async(kind,mode,object)=>{
         await bridge.addAIBlocks();const editor=MB_editor;editor.updateProject();editor.storeUndoState();
-        let first;let bottom=Math.max(40,...editor.scriptsPane().children.filter(b=>b instanceof BlockMorph).map(b=>b.bottom()-editor.scriptsPane().top()+40));
-        for(const code of learningExample(kind,mode)){const b=MB_Parser.blockFor(code);editor.addBlockToScriptsAt(b,40,bottom);first??=b;bottom+=b.height()+40;}
-        editor.scriptChanged();return first;
+        let first;let bottom=Math.max(40,...editor.scriptsPane().children.filter(b=>b instanceof BlockMorph).map(b=>b.fullBounds().bottom()-editor.scriptsPane().top()+40));
+        for(const code of learningExample(kind,mode,object)){const b=MB_Parser.blockFor(code);editor.addBlockToScriptsAt(b,40,bottom);first??=b;bottom=b.fullBounds().bottom()-editor.scriptsPane().top()+40;}
+        editor.scriptChanged();if(kind==='position')panel.openGraphOnSample=true;return first;
     };
+    document.addEventListener('graph.data',()=>{if(panel.openGraphOnSample){panel.openGraphOnSample=false;if(!Graph.isOpen())FloatingWindow.graph();}});
     panel.onSync=()=>bridge.toggleMap();
     panel.onClose=()=>bridge.reset();panel.onSuspend=()=>bridge.reset();panel.onProject=()=>bridge.reset();
     const stopAll=MB_Editor.prototype.stopAll;
@@ -54,3 +75,21 @@ function initializeLearning() {
 }
 window.addEventListener('cocube-mb3-ready',initializeLearning,{once:true});
 if(window.CoCubeMB3Ready)initializeLearning();
+
+// Native graph values already represent missing samples as NaN. Canvas lineTo
+// ignores NaN, so start a new segment after a gap instead of joining stale data.
+function installLearningGraphGaps(){
+    Graph.drawData=function(){
+        this.dataTracks.forEach((points,track)=>{
+            const start=Math.max(0,points.length-(Math.floor(this.width)-50));
+            this.ctx.beginPath();this.ctx.strokeStyle=this.trackColors[track];let segment=false;
+            for(let i=start;i<points.length;i++){
+                const value=points[i],x=45+i-start;
+                if(!Number.isFinite(value)){segment=false;continue;}
+                const y=this.scaleValue(value);
+                if(segment)this.ctx.lineTo(x,y);else this.ctx.moveTo(x,y);segment=true;
+            }
+            this.ctx.stroke();
+        });
+    };
+}

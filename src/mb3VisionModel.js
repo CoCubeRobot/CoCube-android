@@ -32,8 +32,22 @@ export function visionSnapshot(mode,result,mirrored=false) {
         bodyX:pose.map(p=>p.x).join(','),bodyY:pose.map(p=>p.y).join(','),points:mode==='hands'?hand||[]:body||[],mirrored};
 }
 export class VisionStabilizer {
-    constructor(delay=200){this.delay=delay;this.pending=null;this.since=0;this.value=null;}
+    constructor(delay=200){this.delay=delay;this.pending=null;this.since=0;this.value=null;this.mode=null;this.targets=new Map();}
     update(snapshot,now=Date.now()) {
+        if(this.mode!==snapshot.mode){this.mode=snapshot.mode;this.pending=null;this.value=null;this.targets.clear();}
+        if(snapshot.mode==='face'||snapshot.mode==='objects'){
+            // Acquire a target after consecutive observations, drop it immediately
+            // when missing. Coordinates always come from the current frame.
+            const present=new Set(snapshot.mode==='face'?(snapshot.faceCount>0?['face']:[]):snapshot.objects.map(o=>o.label));
+            for(const key of this.targets.keys())if(!present.has(key))this.targets.delete(key);
+            for(const key of present)if(!this.targets.has(key))this.targets.set(key,now);
+            const ready=key=>now-this.targets.get(key)>=this.delay;
+            if(snapshot.mode==='objects'){
+                const objects=snapshot.objects.filter(o=>ready(o.label));return {...snapshot,objects,boxes:objects};
+            }
+            if(present.has('face')&&ready('face'))return snapshot;
+            return {...snapshot,faceCount:0,faceX:-1,faceY:-1,faceWidth:-1,faceHeight:-1,boxes:[]};
+        }
         if(!snapshot.hand&&!snapshot.body){this.value={gestureID:0,leftRaised:false,rightRaised:false};this.pending=null;this.since=now;return {...snapshot,...this.value};}
         // Position stays responsive; only gestures and raised-hand events are debounced.
         const key=[snapshot.gestureID,snapshot.leftRaised,snapshot.rightRaised].join(',');

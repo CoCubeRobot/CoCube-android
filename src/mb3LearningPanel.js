@@ -1,7 +1,17 @@
+import {OBJECTS} from './mb3VisionModel.js';
 import {DEFAULT_MAP,readMap,writeMap,fitMap,mapPose} from './mb3MapModel.js';
 import './css/mb3LearningPanel.css';
 
 const words={
+    '_ recognition available?':[' _ 识别可用？','¿reconocimiento de _ disponible?'],
+    'ai;hands':['手势','Manos','Hands'],'ai;body':['身体姿态','Postura corporal','Body'],
+    'ai;face':['人脸','Cara','Face'],'ai;objects':['物体','Objetos','Objects'],
+    'Target object':['识别对象','Objeto a detectar'],
+    'Detects faces, not expressions or identity.':['只检测有没有人脸，不判断表情或身份。','Detecta caras, no expresiones ni identidades.'],
+    'Run one screen example at a time. Press Start to run; keep the camera on.':['屏幕示例一次运行一个。按开始运行，并保持摄像头开启。','Ejecuta un solo ejemplo de pantalla a la vez. Pulsa iniciar y mantén la cámara activa.'],
+    'Shows a smile briefly, then clears it. Release the condition to trigger again.':['短暂显示笑脸后清屏；条件解除后才能再次触发。','Muestra una sonrisa brevemente y borra la pantalla. Deja de cumplir la condición para volver a activarla.'],
+    'Changes happy/sad only when detection changes; clears when the camera stops.':['检测状态改变时切换笑脸／哭脸；关闭摄像头时清屏。','Cambia entre feliz y triste al cambiar la detección; borra la pantalla al apagar la cámara.'],
+    'Missing positions leave gaps in the graph.':['位置没有识别到时，图表留空，不沿用旧坐标。','Las posiciones no detectadas dejan huecos en el gráfico.'],
     'Map & AI':['地图与 AI','Mapa e IA'],Map:['地图','Mapa'],'AI vision':['AI 识别','Visión IA'],
     Close:['关闭','Cerrar'],'Import map':['导入地图','Importar mapa'],'Map settings':['地图设置','Ajustes del mapa'],
     Width:['实际宽度','Ancho real'],Height:['实际高度','Alto real'],Apply:['应用','Aplicar'],
@@ -22,7 +32,7 @@ const words={
     'Face position is for the first detected face.':['人脸位置取第一个检测结果。','La posición corresponde a la primera cara detectada.'],
     'Object position is for the highest-confidence match.':['同类物体取最有把握的一个；坐标范围 0–100。','Para cada clase se usa el resultado más seguro; las coordenadas van de 0 a 100.'],
     'Coordinates are 0–100; -1 means not detected.':['坐标范围 0–100；没有识别到时返回 -1。','Coordenadas de 0 a 100; -1 indica que no se detecta.'],
-    'Preview works without a robot. Connect CoCube to use AI blocks.':['可以先看识别预览；连接 CoCube 后，积木才能读取结果。','Puedes ver la detección; conecta CoCube para usar los bloques de IA.'],
+    'Preview works without a robot. Connect CoCube to use AI blocks.':['预览无需小车；连接 CoCube 或打开 Boardie 模拟器后可运行积木。','La vista previa no necesita robot; conecta CoCube o abre Boardie para ejecutar los bloques.','Preview needs no robot. Connect CoCube or open Boardie to run blocks.'],
     'Add an example to your canvas. Your existing blocks are kept.':['把示例添加到画布，已有积木会保留。','Añade un ejemplo al área de programación; se conservan tus bloques.'],
     'When a thumb-up gesture is detected':['识别到竖拇指手势时','Al detectar el pulgar arriba'],
     'When the left hand is raised':['左手举起时','Al levantar la mano izquierda'],
@@ -37,8 +47,6 @@ const words={
     'Plots face X whenever a face is detected.':['识别到人脸时，把人脸 X 坐标画在图表里。','Grafica la coordenada X al detectar una cara.'],
     'Plots cup X whenever a cup is detected.':['识别到杯子时，把杯子 X 坐标画在图表里。','Grafica la coordenada X al detectar una taza.'],
     'Respond once':['执行一次','Responder una vez'],'Show while detected':['持续判断','Comprobar continuamente'],'Plot position':['查看位置变化','Graficar la posición'],
-    'Waits for the condition to clear before responding again.':['执行后等待条件解除，再响应下一次。','Espera a que deje de cumplirse la condición antes de responder otra vez.'],
-    'Shows a happy face when detected and a sad face otherwise.':['识别到时显示笑脸，没有识别到时显示哭脸。','Muestra una cara feliz al detectar y una triste en caso contrario.'],
     'Plots the X coordinate while recognition is available.':['识别可用时，把 X 坐标画在图表里。','Grafica la coordenada X mientras la detección está disponible.'],
     'face detected?':['识别到人脸？','¿cara detectada?'],'face count':['人脸数量','número de caras'],'face _':['人脸 _','cara _'],
     'object _ detected?':['识别到 _ ？','¿se detecta _ ?'],'object _ _':['物体 _ _','objeto _ _'],
@@ -212,14 +220,23 @@ export class LearningPanel {
         if(this.examplesWindow?.isConnected)return;
         const body=document.createElement('div');body.className='learning-example-list';
         const intro=document.createElement('p');intro.textContent=learningText('Add an example to your canvas. Your existing blocks are kept.');body.append(intro);
-        const context=document.createElement('p');context.className='learning-example-context';context.textContent=learningText({hands:'Hands: thumb up and palm position',body:'Body: raised left hand and wrist position',face:'Face detection and position',objects:'Cup detection and position'}[this.aiMode.value]);body.append(context);
+        const context=document.createElement('p');context.className='learning-example-context';context.textContent=learningText({hands:'Hands: thumb up and palm position',body:'Body: raised left hand and wrist position',face:'Face detection and position',objects:'Objects'}[this.aiMode.value]);body.append(context);
+        let target;
+        if(this.aiMode.value==='objects'){
+            const label=document.createElement('label');label.className='learning-example-target';label.textContent=learningText('Target object');
+            target=document.createElement('select');target.setAttribute('aria-label',learningText('Target object'));
+            for(const value of OBJECTS){const option=document.createElement('option');option.value=value;option.textContent=learningText('ai;'+value);target.append(option);}
+            target.value=this.exampleObject||'cup';target.onchange=()=>this.exampleObject=target.value;label.append(target);body.append(label);
+        }
+        const note=document.createElement('p');note.textContent=learningText('Run one screen example at a time. Press Start to run; keep the camera on.');body.append(note);
+        if(this.aiMode.value==='face'){const p=document.createElement('p');p.textContent=learningText('Detects faces, not expressions or identity.');body.append(p);}
         for(const [kind,title,hint]of [
-            ['once','Respond once','Waits for the condition to clear before responding again.'],
-            ['state','Show while detected','Shows a happy face when detected and a sad face otherwise.'],
-            ['position','Plot position',{hands:'Plots palm X whenever a hand is detected.',body:'Plots left wrist X whenever a body is detected.',face:'Plots face X whenever a face is detected.',objects:'Plots cup X whenever a cup is detected.'}[this.aiMode.value]]]){
+            ['once','Respond once','Shows a smile briefly, then clears it. Release the condition to trigger again.'],
+            ['state','Show while detected','Changes happy/sad only when detection changes; clears when the camera stops.'],
+            ['position','Plot position','Missing positions leave gaps in the graph.']]){
             const item=button(title,async()=>{
                 item.disabled=true;
-                try{const first=await this.onExample?.(kind,this.aiMode.value);this.examplesWindow?.remove();if(innerWidth<900)this.hideForCoding();requestAnimationFrame(()=>first?.scrollIntoView());}
+                try{const first=await this.onExample?.(kind,this.aiMode.value,target?.value);this.examplesWindow?.remove();if(innerWidth<900)this.hideForCoding();requestAnimationFrame(()=>first?.scrollIntoView());}
                 catch(error){item.disabled=false;this.aiStatus.textContent=learningText(error.message);this.aiStatus.classList.add('learning-error');}
             },'learning-example');
             const help=document.createElement('span');help.textContent=learningText(hint);item.append(help);body.append(item);

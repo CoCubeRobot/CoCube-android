@@ -58,3 +58,23 @@ test('a hand returning after loss does not briefly reuse the previous gesture',(
     assert.equal(stable.update(returning,150).gestureID,0);
     assert.equal(stable.update(returning,360).gestureID,2);
 });
+
+test('face acquisition rejects a single frame and loss immediately invalidates position',()=>{
+    const stable=new VisionStabilizer(200),face={mode:'face',faceCount:1,faceX:20,faceY:30,faceWidth:10,faceHeight:10,boxes:[{}]};
+    assert.equal(stable.update(face,0).faceCount,0);
+    assert.equal(stable.update({...face,faceX:40},150).faceX,-1);
+    assert.equal(stable.update({...face,faceX:60},210).faceX,60,'Use current coordinates after acquisition');
+    const missing={...face,faceCount:0,faceX:-1,boxes:[]};assert.equal(stable.update(missing,220).faceCount,0);
+    assert.equal(stable.update(face,230).faceCount,0,'Reacquisition has a fresh timer');
+    assert.equal(stable.update(face,440).faceCount,1);
+});
+test('object acquisition is per class and mode switching discards old stabilization',()=>{
+    const stable=new VisionStabilizer(200),cat={label:'cat',x:20},dog={label:'dog',x:40};
+    const sample=objects=>({mode:'objects',objects,boxes:objects});
+    assert.deepEqual(stable.update(sample([cat]),0).objects,[]);
+    assert.deepEqual(stable.update(sample([cat,dog]),210).objects,[cat]);
+    assert.deepEqual(stable.update(sample([dog]),220).objects,[],'Lost cat cannot retain an old result');
+    assert.deepEqual(stable.update(sample([dog]),420).objects,[dog]);
+    stable.update({mode:'face',faceCount:0},430);
+    assert.deepEqual(stable.update(sample([dog]),440).objects,[],'Switching mode requires fresh acquisition');
+});

@@ -28,6 +28,7 @@ export default defineConfig({
       fs.cpSync(resolve(__dirname, 'src/mb3-alpha'), resolve(__dirname, 'dist/mb3-alpha'), {recursive:true,filter:path=>!path.endsWith('/purejs.html')});
       fs.cpSync(resolve(__dirname, 'src/vision-assets'), resolve(__dirname, 'dist/vision-assets'), {recursive:true});
       fs.cpSync(resolve(__dirname, 'src/boardie'), resolve(__dirname, 'dist/boardie'), { recursive: true });
+      fs.cpSync(resolve(__dirname, 'src/boardie'), resolve(__dirname, 'dist/mb3-alpha/boardie'), { recursive: true });
       fs.cpSync(resolve(__dirname, 'src/features'), resolve(__dirname, 'dist/features'), {
         recursive: true,
         filter: path => !path.endsWith('.html')

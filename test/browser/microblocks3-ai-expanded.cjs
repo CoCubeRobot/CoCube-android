@@ -3,6 +3,7 @@
 // native media-device pipeline. No manufactured task/CRC/value replies here.
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {chromium}=require('playwright');
+const nativeBoardie=process.env.COCUBE_TEST_NATIVE_BOARDIE==='1';
 const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/map-ai-qa';
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader']});
@@ -28,12 +29,18 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
    };
   },base);
   await page.goto(base);await page.waitForFunction(()=>window.CoCubeLearning&&getComputedStyle(document.querySelector('.app-preloader')).opacity==='0');
+  if(nativeBoardie){
+   await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);qaConnected=true;};GP.apiCall('board.connect',['Boardie']);});
+   await page.waitForFunction(()=>GP.boardie.iframe?.contentWindow.O);
+   await page.evaluate(()=>qaVM=GP.boardie.iframe);
+  }else{
   await page.evaluate(()=>{
    window.qaVM=document.createElement('iframe');qaVM.src='/boardie/vm.html';qaVM.style.cssText='position:fixed;width:240px;height:240px;right:0;bottom:0;pointer-events:none;opacity:0.01';document.body.append(qaVM);
    window.addEventListener('message',e=>{if(e.source===qaVM.contentWindow&&ArrayBuffer.isView(e.data))qaSerialRead.enqueue(new Uint8Array(e.data));});
   });
   await page.waitForFunction(()=>qaVM.contentWindow.keys&&qaVM.contentWindow.J);await page.evaluate(()=>qaVM.contentWindow.cb(0,1));
   await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);qaConnected=true;};return MB_connection.connect('serial');});
+  }
   await page.waitForFunction(()=>window.qaConnected,null,{timeout:60000});
   const notice=page.locator('win-.inform').filter({hasText:'Firmware version'});if(await notice.count())await notice.getByRole('button',{name:'Ok',exact:true}).tap();
   await page.evaluate(()=>{
@@ -44,6 +51,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
     if(msg[1]===27)qaBroadcasts.push(this.bytesToString(msg.slice(5)).replace(/\0/g,''));return handle.call(this,msg);
    };CoCubeLearning.panel.show('ai');
   });
+  if(nativeBoardie){await page.waitForTimeout(250);assert(await page.evaluate(()=>[CoCubeLearning.panel.closeButton,CoCubeLearning.panel.cameraSwitch].every(e=>{const r=e.getBoundingClientRect(),top=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e===top||e.contains(top);})), 'Boardie must not cover learning controls');assert(await page.evaluate(()=>{const r=document.querySelector('#canvas').getBoundingClientRect(),p=MB_editor.palette.center();return document.elementFromPoint(r.left+p.x*ZOOM,r.top+p.y*ZOOM)===document.querySelector('#canvas');}), 'Boardie must not cover the block palette');}
   const initialScripts=await page.evaluate(()=>MB_editor.project.allScripts().length);
   async function read(selector,args=[]){
    // Drain the latest host update before initiating a new code upload, which
@@ -91,7 +99,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
     });
     try{await page.waitForFunction(()=>qaGraphs.length>0);}catch(e){console.log('Graph debug',await page.evaluate(id=>({id,events:qaTaskEvents,returned:qaReturned,snapshot:CoCubeLearning.vision.snapshot,code:MB_editor.project.allScripts().at(-1).expression()}),graph));throw e;}
     assert.equal(await page.evaluate(()=>Number(qaGraphs[0])),Number(snapshot.bodyX.split(',')[3]),'Position example must graph the actual wrist X');
-    await page.evaluate(id=>MB_editor.codeManager.stopRunningChunk(id),graph);
+    await page.evaluate(id=>{MB_editor.codeManager.stopRunningChunk(id);Graph.window?.remove();},graph);
    }
    if(mode==='face'){
     assert.equal(await read('CoCube AI face detected'),true);assert.equal(await read('CoCube AI face count'),snapshot.faceCount);
@@ -126,6 +134,9 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
   for(const mode of ['hands','body','face','objects'])for(const kind of ['once','state','position']){
    await page.evaluate(async({kind,mode})=>{await CoCubeLearning.panel.onExample(kind,mode);await MB_editor.saveBeforeRun();}, {kind,mode});
   }
+  // Boardie is a draggable desktop panel; its transport/model checks are above.
+  // Close it before testing the separate small-screen learning dialogs.
+  if(nativeBoardie)await page.evaluate(()=>GP_closeBoardie());
   // Touch layout and every mode's localized menu/close controls.
   for(const [width,height,locale]of [[740,360,'zh-chs'],[394,852,'es'],[1280,800,'en']]){
    await page.setViewportSize({width,height});await page.evaluate(locale=>{GetText.setLocale(locale);CoCubeLearning.panel.show('ai');},locale);await page.waitForTimeout(350);
@@ -147,6 +158,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
   await page.locator('.learning-close').tap();assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'off');assert(await page.evaluate(()=>qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))));
   await page.evaluate(()=>{qaDenyCamera=true;CoCubeLearning.panel.show('ai');});await page.locator('.learning-ai .learning-primary').tap();await page.waitForFunction(()=>CoCubeLearning.vision.phase==='off'&&!!CoCubeLearning.vision.errorKey);
   assert.deepEqual(errors,[]);assert.deepEqual(bad,[]);assert.deepEqual(external,[]);
+  console.log('Transport:',nativeBoardie?'native Boardie, default VM scheduler':'virtual serial, continuous VM scheduler');
   console.log('PASS four real models, hidden background function, actual VM reporters, once-per-gesture condition pattern, detection loss, examples, localized touch layout, camera release and denied permission');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
