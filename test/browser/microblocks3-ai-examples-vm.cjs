@@ -51,6 +51,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
  }
  async function run(ids){await page.evaluate(ids=>{qaDisplayFrames.length=0;qaGraphs.length=0;for(const id of ids)MB_editor.codeManager.runChunk(id);},ids);}
  async function stop(ids){await page.evaluate(ids=>{for(const id of ids)MB_editor.codeManager.stopRunningChunk(id);},ids);await page.waitForTimeout(100);}
+ async function waitStopped(ids){await page.waitForFunction(ids=>ids.every(id=>{const b=MB_editor.codeManager.blockForChunkID(id);return !MB_editor.runningChunks.has(b)&&!b.getHighlight();}),ids);}
  async function screen(){return page.evaluate(()=>qaVM.contentWindow.O.toDataURL());}
  // The two actual display patterns and cleared screen are captured from VM output.
  for(const mode of ['hands','body','face','objects']){
@@ -59,8 +60,18 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
   await page.waitForFunction(()=>qaDisplayFrames.length===1);const happy=await page.evaluate(()=>qaDisplayFrames[0]);
   await page.waitForTimeout(500);const blank=await screen();assert.notEqual(blank,happy,mode+' pulse clears');
   await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>qaDisplayFrames.length),1,mode+' holding trigger runs once');
-  await sample(mode,false);await sample(mode,true);await page.waitForFunction(()=>qaDisplayFrames.length===2);
-  await stop(once);
+  await waitStopped(once);
+  await page.screenshot({path:`${dir}/once-${mode}-finished.png`});
+  await sample(mode,false);await sample(mode,true);
+  assert.equal(await page.evaluate(()=>qaDisplayFrames.length),1,mode+' finished task does not re-trigger');
+  // Clicking the real stack restarts a finished one-shot, including while detection is held.
+  await page.evaluate(ids=>{for(const id of ids)MB_editor.toggleRunning(MB_editor.codeManager.blockForChunkID(id));},once);
+  await page.waitForFunction(()=>qaDisplayFrames.length===2);await waitStopped(once);
+  // A waiting one-shot stays available for detection; user cancellation really stops it.
+  await sample(mode,false);await run(once);await page.waitForTimeout(150);
+  assert(await page.evaluate(ids=>ids.every(id=>MB_editor.runningChunks.has(MB_editor.codeManager.blockForChunkID(id))),once));
+  await stop(once);await waitStopped(once);await sample(mode,true);
+  assert.equal(await page.evaluate(()=>qaDisplayFrames.length),0,mode+' canceled waiting task stays stopped');
   const state=await add('state',mode);await sample(mode,true);await run(state);await page.waitForFunction(()=>qaDisplayFrames.length===1);
   assert.equal(await screen(),happy,mode+' detected happy');await page.waitForTimeout(700);
   assert.equal(await page.evaluate(()=>qaDisplayFrames.length),1,mode+' unchanged state no redraw');

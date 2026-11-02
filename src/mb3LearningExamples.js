@@ -1,4 +1,4 @@
-// Native condition hats + wait-until: outputs change on edges, not every VM tick.
+// Native condition hats: one-shot tasks halt; continuous tasks wait for state changes.
 // Quoted strings are required by MB_Parser (unquoted strings are variable names).
 export function learningExample(kind,mode,object='cup'){
     const literal=value=>"'"+value+"'";
@@ -10,7 +10,7 @@ export function learningExample(kind,mode,object='cup'){
     const inactive=['not',available],off=['[display:mbDisplayOff]'];
     if(kind==='once')return [[['whenCondition',['and',available,condition]],['led_displayImage',"'happy'"],
         ['waitMillis',350],['if',['or',available,['not',['CoCube AI available']]],[off]],
-        ['waitUntil',['or',inactive,['not',condition]]]]];
+        ['stopTask']]];
     if(kind==='state')return [[['whenCondition',available],['repeatUntil',inactive,[
         ['if',condition,[['led_displayImage',"'happy'"],['waitUntil',['or',inactive,['not',condition]]]],true,
             [['led_displayImage',"'sad'"],['waitUntil',['or',inactive,condition]]]]]],

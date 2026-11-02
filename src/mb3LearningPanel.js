@@ -9,7 +9,7 @@ const words={
     'Target object':['识别对象','Objeto a detectar'],
     'Detects faces, not expressions or identity.':['只检测有没有人脸，不判断表情或身份。','Detecta caras, no expresiones ni identidades.'],
     'Run one screen example at a time. Press Start to run; keep the camera on.':['屏幕示例一次运行一个。按开始运行，并保持摄像头开启。','Ejecuta un solo ejemplo de pantalla a la vez. Pulsa iniciar y mantén la cámara activa.'],
-    'Shows a smile briefly, then clears it. Release the condition to trigger again.':['短暂显示笑脸后清屏；条件解除后才能再次触发。','Muestra una sonrisa brevemente y borra la pantalla. Deja de cumplir la condición para volver a activarla.'],
+    'Shows a smile briefly, clears it, then stops. Run the blocks again to repeat.':['短暂显示笑脸后清屏并结束；重新运行积木可再执行一次。','Muestra una sonrisa brevemente, borra la pantalla y termina. Ejecuta los bloques de nuevo para repetir.'],
     'Changes happy/sad only when detection changes; clears when the camera stops.':['检测状态改变时切换笑脸／哭脸；关闭摄像头时清屏。','Cambia entre feliz y triste al cambiar la detección; borra la pantalla al apagar la cámara.'],
     'Missing positions leave gaps in the graph.':['位置没有识别到时，图表留空，不沿用旧坐标。','Las posiciones no detectadas dejan huecos en el gráfico.'],
     'Map & AI':['地图与 AI','Mapa e IA'],Map:['地图','Mapa'],'AI vision':['AI 识别','Visión IA'],
@@ -231,7 +231,7 @@ export class LearningPanel {
         const note=document.createElement('p');note.textContent=learningText('Run one screen example at a time. Press Start to run; keep the camera on.');body.append(note);
         if(this.aiMode.value==='face'){const p=document.createElement('p');p.textContent=learningText('Detects faces, not expressions or identity.');body.append(p);}
         for(const [kind,title,hint]of [
-            ['once','Respond once','Shows a smile briefly, then clears it. Release the condition to trigger again.'],
+            ['once','Respond once','Shows a smile briefly, clears it, then stops. Run the blocks again to repeat.'],
             ['state','Show while detected','Changes happy/sad only when detection changes; clears when the camera stops.'],
             ['position','Plot position','Missing positions leave gaps in the graph.']]){
             const item=button(title,async()=>{
