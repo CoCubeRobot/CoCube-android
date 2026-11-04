@@ -23,7 +23,8 @@ function initializeLearning() {
     const checkVersion=MB_Connection.prototype.checkVmVersion;
     MB_Connection.prototype.checkVmVersion=function(...args){
         // Boardie is supplied by this build; firmware-install prompts cannot update
-        // it. Retain the native version check for every physical connection.
+        // it. Only compatible CoCube firmware skips the automatic prompt;
+        // every other physical board retains the upstream version check.
         if(this.portName==='boardie'){console.info('Bundled Boardie VM '+this.vmVersion);return false;}
         if(this.boardType==='CoCube'&&this.vmVersion>=300)return false;
         return checkVersion.apply(this,args);

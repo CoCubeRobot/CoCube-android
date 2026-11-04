@@ -178,6 +178,29 @@ test('reconnect and handoff leave no stale message loops or hidden-page timers',
     assert.equal(connection.port, null);
 });
 
+test('cancelled unopened transport ends its connection attempt and polling', () => {
+    for (const hidden of [false, true]) {
+        const { Connection } = fixture();
+        const frames = new Map(), timers = new Map();let id = 0;
+        installConnectionLifecycle(Connection, {
+            requestAnimationFrame: callback => { frames.set(++id, callback); return id; },
+            cancelAnimationFrame: handle => frames.delete(handle),
+            setInterval: callback => { timers.set(++id, callback); return id; },
+            clearInterval: handle => timers.delete(handle), hidden: () => hidden
+        });
+        const connection = new Connection();
+        connection.port = { nativeSession: {cancelled: false}, disconnect() {} };
+        connection.connectionStartTime = Date.now();
+        connection.updateConnection = () => {};
+        connection.startMessageProcessing();
+        connection.port.nativeSession.cancelled = true;
+        (hidden ? [...timers.values()][0] : [...frames.values()][0])();
+        assert.equal(connection.port, null);
+        assert.equal(connection.connectionStartTime, null);
+        assert.equal(frames.size, 0);assert.equal(timers.size, 0);
+    }
+});
+
 test('shelf direction locks horizontal browsing separately from upward block pickup', async () => {
     const { classifyShelfGesture } = await import('../src/jsEditorGestures.js');
     assert.equal(classifyShelfGesture(3, -4), 'pending');

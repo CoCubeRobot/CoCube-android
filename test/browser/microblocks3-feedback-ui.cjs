@@ -37,6 +37,15 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/f
    const c=new MB_Connection();c.boardType='CoCube';c.vmVersion=392;
    c.readVersionFile=()=>{throw new Error('Automatic version request');};return c.checkVmVersion();
   }),false);
+  for(const boardType of ['ESP32','micro:bit','QMP','CoCube']){
+   const vmVersion=boardType==='CoCube'?299:392;
+   const result=await page.evaluate(async({boardType,vmVersion})=>{
+    const c=new MB_Connection();c.boardType=boardType;c.vmVersion=vmVersion;
+    let checks=0;c.readVersionFile=async()=>{checks++;c.latestVmVersion=vmVersion;};
+    return {updating:await c.checkVmVersion(),checks};
+   },{boardType,vmVersion});
+   assert.deepEqual(result,{updating:false,checks:1},`${boardType} retains upstream firmware check`);
+  }
   await page.setViewportSize({width:1280,height:800});
   await page.evaluate(()=>CoCubeAndroid.showIcon());
   await page.waitForFunction(()=>CoCubeAndroid.iconActive());

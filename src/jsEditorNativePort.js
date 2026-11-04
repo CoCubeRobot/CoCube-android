@@ -81,18 +81,24 @@ export function installConnectionLifecycle(Connection, environment) {
     Connection.prototype.startMessageProcessing = function () {
         this.stopMessageProcessing();
         const port = this.port;
+        const update = () => {
+            // A closed chooser never opens a port, so upstream's connection
+            // timeout never starts. End only this cancelled transport attempt.
+            if (this.connectionStartTime != null && port?.nativeSession?.cancelled) this.disconnect();
+            else this.updateConnection();
+        };
         const process = () => {
             if (this.port !== port || this.platformPaused) return;
             // updateConnection also handles a port that has just disconnected.
             // Skipping it leaves the IDE's connected UI and tasks stale forever.
-            this.updateConnection();
+            update();
             if (this.port !== port || this.platformPaused) return;
             this.processingFrame = environment.requestAnimationFrame(process);
         };
         this.processingFrame = environment.requestAnimationFrame(process);
         this.processingTimer = environment.setInterval(() => {
             if (this.port === port && !this.platformPaused && environment.hidden()) {
-                this.updateConnection();
+                update();
             }
         }, 50);
     };
