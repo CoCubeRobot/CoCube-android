@@ -12,8 +12,10 @@ Scope: MicroBlocks 3 experimental Web only. No positioning-loss issue; no change
 - [x] Move hand/body detection into their groups and add translated section labels.
 - [x] Add AI event hats with defined triggering behavior, retaining reporters.
 - [x] Run VM, transport, camera/model and UI tests; inspect screenshots at desktop and mobile sizes.
-- [ ] Deploy only the verified experimental site and verify deployed assets.
+- [x] Deploy only the verified experimental site and verify deployed assets.
 
 Hardware disconnect results must be distinguished from Boardie and transport simulations; do not claim physical USB/BLE verification without a connected robot.
 
 Verified: 27 focused Node tests; 4 modes × 3 real-VM examples; six edge hats and no-wait loop/lease/language regression; real hand/body and expanded four-model inference; browser camera pipeline with VM; desktop/landscape/portrait screenshots and touch UI. Hardware not connected.
+
+Deployment: https://cocube-microblocks3-alpha.pages.dev/ (https://f206f12c.cocube-microblocks3-alpha.pages.dev/), code commit `60182a0`. Online four-viewport UI/dependency/map/hat/ICON smoke test passed; deployed HTML and JS SHA-256 match local build. Additional v392 USB protocol simulation and 20-reconnect/scan-cancel transport stress passed.
