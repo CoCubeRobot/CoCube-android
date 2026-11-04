@@ -3,10 +3,12 @@ import {LearningRobotBridge} from './mb3RobotBridge.js';
 import {learningExample} from './mb3LearningExamples.js';
 import {installBoardieDrain,installBoardiePresentation} from './mb3Boardie.js';
 import {CoCubeVision} from './mb3Vision.js';
+import {installAIBlocks} from './mb3AIBlocks.js';
 
 function initializeLearning() {
     if(window.CoCubeLearning)return;
     installLearningTranslations();
+    installAIBlocks();
     // The pinned integration hid this entry because its snapshot omits generated
     // VM assets. Our Web build supplies the existing bundled Boardie runtime.
     if(!window.CoCubeMB3Platform?.native&&!Menus.connection.items.some(i=>i.label==='open Boardie'))
@@ -23,6 +25,7 @@ function initializeLearning() {
         // Boardie is supplied by this build; firmware-install prompts cannot update
         // it. Retain the native version check for every physical connection.
         if(this.portName==='boardie'){console.info('Bundled Boardie VM '+this.vmVersion);return false;}
+        if(this.boardType==='CoCube'&&this.vmVersion>=300)return false;
         return checkVersion.apply(this,args);
     };
     const panel=new LearningPanel(),bridge=new LearningRobotBridge(panel),vision=new CoCubeVision(panel);window.CoCubeLearning={panel,bridge,vision};
@@ -51,15 +54,20 @@ function initializeLearning() {
     installLearningToolbar(panel,vision);
     let main=MB_editor.project.main;
     const changeLanguage=MB_Editor.prototype.updateAfterLanguageChange;
-    MB_Editor.prototype.updateAfterLanguageChange=async function(...args){
-        this.coCubeLearningRelocalizing=true;const mapWasActive=panel.syncing;
-        try{return await changeLanguage.apply(this,args);}
-        finally{
-            main=this.project.main;this.coCubeLearningRelocalizing=false;
-            bridge.services.clear();panel.syncing=false;
-            if(mapWasActive&&MB_connection.connectedToBoard())void bridge.toggleMap();
-            if(vision.phase==='running'&&vision.snapshot)bridge.updateAI(vision.snapshot);
-        }
+    let languageQueue=Promise.resolve();
+    MB_Editor.prototype.updateAfterLanguageChange=function(...args){
+        const task=languageQueue.then(async()=>{
+            this.coCubeLearningRelocalizing=true;const mapWasActive=panel.syncing||panel.syncButton.disabled;
+            try{await bridge.pauseForLanguageChange();return await changeLanguage.apply(this,args);}
+            finally{
+                main=this.project.main;this.coCubeLearningRelocalizing=false;
+                bridge.languageIndices=null;
+                bridge.services.clear();panel.syncing=false;
+                if(mapWasActive&&MB_connection.connectedToBoard())void bridge.toggleMap();
+                if(vision.phase==='running'&&vision.snapshot)bridge.updateAI(vision.snapshot);
+            }
+        });
+        languageQueue=task.catch(()=>{});this.coCubeLearningLanguageChange=task;return task;
     };
     setInterval(()=>{
         if(MB_editor.project.main!==main){main=MB_editor.project.main;if(!MB_editor.coCubeLearningRelocalizing){panel.pose=null;panel.syncing=false;panel.onProject?.();}}
@@ -71,6 +79,7 @@ function initializeLearning() {
     },true);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)panel.onSuspend?.();});
     window.addEventListener('pagehide',()=>panel.onSuspend?.());
+    window.addEventListener('cocube-mb3-suspend',()=>{bridge.reset();panel.hideForCoding();});
 }
 window.addEventListener('cocube-mb3-ready',initializeLearning,{once:true});
 if(window.CoCubeMB3Ready)initializeLearning();

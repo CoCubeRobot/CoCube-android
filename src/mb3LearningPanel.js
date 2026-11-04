@@ -1,8 +1,19 @@
 import {OBJECTS} from './mb3VisionModel.js';
 import {DEFAULT_MAP,readMap,writeMap,fitMap,mapPose} from './mb3MapModel.js';
 import './css/mb3LearningPanel.css';
+import {STANDARD_MAPS,embeddedStandardMap} from './mb3StandardMaps.js';
 
 const words={
+    'Bluetooth disconnected. Please connect again.':['蓝牙连接已断开，请重新连接。','Bluetooth desconectado. Vuelve a conectar.'],
+    'Connection lost. Please connect again.':['连接已断开，请重新连接。','Conexión perdida. Vuelve a conectar.'],
+    'when hand detected':['当识别到手','al detectar una mano'],
+    'when gesture is _':['当手势是 _','cuando el gesto es _'],
+    'when body detected':['当识别到身体','al detectar un cuerpo'],
+    'when _ hand raised':['当 _ 手举起','al levantar la mano _'],
+    'when face detected':['当识别到人脸','al detectar una cara'],
+    'when object _ detected':['当识别到 _','al detectar _'],
+    'ai;left':['左','izquierda','left'],'ai;right':['右','derecha','right'],
+    'Standard maps':['标准地图','Mapas estándar'],Maze:['迷宫','Laberinto'],Racing:['赛道','Circuito'],Football:['足球','Fútbol'],
     '_ recognition available?':[' _ 识别可用？','¿reconocimiento de _ disponible?'],
     'ai;hands':['手势','Manos','Hands'],'ai;body':['身体姿态','Postura corporal','Body'],
     'ai;face':['人脸','Cara','Face'],'ai;objects':['物体','Objetos','Objects'],
@@ -151,7 +162,7 @@ export class LearningPanel {
         this.root.querySelector('nav').setAttribute('aria-label',learningText('Map & AI'));
         this.mapCanvas.setAttribute('aria-label',learningText('Map'));
         this.aiMode.setAttribute('aria-label',learningText('AI vision'));
-        this.examplesWindow?.remove();this.updateMapStatus();this.onLocale?.();
+        this.examplesWindow?.remove();this.mapsWindow?.remove();this.updateMapStatus();this.onLocale?.();
     }
     show(tab='map') {
         const changed=this.tab!==tab;this.tab=tab;this.opened=true;
@@ -162,11 +173,13 @@ export class LearningPanel {
         this.refreshMap();IDE.resize();this.drawMap();if(changed)this.onTab?.(tab);this.onViewChange?.();
     }
     close() {
+        this.mapsWindow?.remove();
         this.settingsWindow?.remove();this.examplesWindow?.remove();
         this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');
         this.onClose?.();this.onViewChange?.();IDE.resize();this.trigger?.focus({preventScroll:true});
     }
     hideForCoding() {
+        this.mapsWindow?.remove();
         this.settingsWindow?.remove();this.examplesWindow?.remove();
         this.opened=false;this.root.hidden=true;document.querySelector('.ide').classList.remove('learning-open');this.onViewChange?.();IDE.resize();
     }
@@ -174,8 +187,9 @@ export class LearningPanel {
         this.mapView=document.createElement('section');this.mapView.className='learning-map';
         const toolbar=document.createElement('div');toolbar.className='learning-toolbar';
         this.importButton=button('Import map',()=>this.importMap());
+        this.standardMapsButton=button('Standard maps',()=>this.showStandardMaps());
         this.settingsButton=button('Map settings',()=>this.showMapSettings());
-        this.settingsButton.setAttribute('aria-expanded','false');toolbar.append(this.importButton,this.settingsButton);
+        this.settingsButton.setAttribute('aria-expanded','false');toolbar.append(this.standardMapsButton,this.importButton,this.settingsButton);
         this.settings=document.createElement('form');this.settings.hidden=true;this.settings.className='learning-map-settings';
         for(const [key,name]of [['Width','width'],['Height','height']]){
             const label=document.createElement('label'),text=document.createElement('span');text.dataset.learningText=key;
@@ -258,6 +272,26 @@ export class LearningPanel {
             win.querySelector('.window__close').setAttribute('aria-label',learningText('Close'));
         }else this.settings.hidden=!this.settings.hidden;
         this.settingsButton.setAttribute('aria-expanded',String(!this.settings.hidden));
+    }
+    showStandardMaps() {
+        if(this.mapsWindow?.isConnected){this.mapsWindow.remove();return;}
+        const body=document.createElement('div');body.className='learning-map-choices';
+        for(const map of STANDARD_MAPS){
+            const item=button(map.name,async()=>{
+                const project=MB_editor.project,win=this.mapsWindow;item.disabled=true;
+                try{const embedded=await embeddedStandardMap(map);if(project!==MB_editor.project||this.mapsWindow!==win)return;
+                    this.saveMap(embedded);win.remove();}
+                catch{this.error('Image could not be opened.');item.disabled=false;}
+            },'learning-map-choice');
+            const img=document.createElement('img');img.src=map.image;img.alt='';item.prepend(img);body.append(item);
+        }
+        const win=new FloatingWindow({title:learningText('Standard maps'),width:400,height:390,minWidth:280,minHeight:240,body,
+            onClose:()=>{document.removeEventListener('pointerdown',outside,true);this.mapsWindow=null;this.standardMapsButton.focus({preventScroll:true});}});
+        const outside=event=>{if(!win.contains(event.target)&&event.target!==this.standardMapsButton)win.remove();};
+        document.addEventListener('pointerdown',outside,true);
+        win.classList.add('learning-maps-window');win.setAttribute('role','dialog');win.setAttribute('aria-label',learningText('Standard maps'));
+        win.addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();win.remove();}});
+        this.mapsWindow=win;win.popUp();win.querySelector('.window__close').setAttribute('aria-label',learningText('Close'));
     }
     refreshMap() {
         const description=MB_editor.project.main.description||'';

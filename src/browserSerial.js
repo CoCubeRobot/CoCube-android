@@ -63,26 +63,46 @@ export class BrowserUSBSerial extends BrowserSerial {
 
 export class BrowserBLESerial extends BrowserSerial {
     async connect() {
+        const generation=this.generation=(this.generation||0)+1;
+        const assertConnected=()=>{
+            if(this.generation!==generation||!this.device?.gatt.connected)
+                throw new Error('Bluetooth disconnected. Please connect again.');
+        };
         this.device = await selected(navigator.bluetooth.requestDevice({ filters: [{ services: [serviceUUID] }] }));
-        this.onDisconnect = () => { this.connected = false; this.stateChanged(); };
+        this.onDisconnect = () => {
+            this.connected=false;this.generation++;
+            if(this.queue){this.queue.error=new Error('Bluetooth disconnected. Please connect again.');this.queue.closed=true;}
+            this.stateChanged();
+        };
         this.device.addEventListener('gattserverdisconnected', this.onDisconnect);
-        const server = await this.device.gatt.connect();
-        const service = await server.getPrimaryService(serviceUUID);
-        const rx = await service.getCharacteristic(rxUUID);
-        this.tx = await service.getCharacteristic(txUUID);
-        this.onRead = event => this.receive(new Uint8Array(event.target.value.buffer,
-            event.target.value.byteOffset, event.target.value.byteLength));
-        this.tx.addEventListener('characteristicvaluechanged', this.onRead);
-        await this.tx.startNotifications();
-        this.queue = new SerialWriteQueue(async bytes => {
-            for (let offset = 0; offset < bytes.length; offset += 63) {
-                await rx.writeValueWithoutResponse(bytes.subarray(offset, offset + 63));
-            }
-        }, error => this.failed(error));
-        this.connected = true;
-        this.stateChanged();
+        try {
+            const server = await this.device.gatt.connect();
+            assertConnected();
+            const service = await server.getPrimaryService(serviceUUID);
+            assertConnected();
+            const rx = await service.getCharacteristic(rxUUID);
+            assertConnected();
+            this.tx = await service.getCharacteristic(txUUID);
+            assertConnected();
+            this.onRead = event => {if(this.generation===generation)this.receive(new Uint8Array(event.target.value.buffer,
+                event.target.value.byteOffset, event.target.value.byteLength));};
+            this.tx.addEventListener('characteristicvaluechanged', this.onRead);
+            await this.tx.startNotifications();
+            assertConnected();
+            this.queue = new SerialWriteQueue(async bytes => {
+                for (let offset = 0; offset < bytes.length; offset += 63) {
+                    assertConnected();
+                    await rx.writeValueWithoutResponse(bytes.subarray(offset, offset + 63));
+                }
+            }, error => this.failed(error));
+            this.connected = true;
+            this.stateChanged();
+        }catch(error){
+            await this.disconnect();throw error;
+        }
     }
     async disconnect() {
+        this.generation=(this.generation||0)+1;
         this.connected = false;
         await this.queue?.close().catch(() => {});
         if (this.tx) this.tx.removeEventListener('characteristicvaluechanged', this.onRead);

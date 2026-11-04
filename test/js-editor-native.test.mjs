@@ -170,6 +170,11 @@ test('reconnect and handoff leave no stale message loops or hidden-page timers',
     connection.disconnect();
     assert.equal(frames.size, 0);
     assert.equal(timers.size, 0);
+    // Poll a newly lost port too: the updater owns disconnect/UI cleanup.
+    connection.port = { isConnected: () => false, disconnect() {} };
+    connection.updateConnection = () => { processed++;connection.disconnect(); };
+    connection.startMessageProcessing();[...timers.values()][0]();
+    assert.equal(processed,2);assert.equal(timers.size,0);assert.equal(frames.size,0);
     assert.equal(connection.port, null);
 });
 

@@ -21,7 +21,14 @@ if(native) Capacitor.Plugins.CoCubeFilePicker=registerPlugin('CoCubeFilePicker')
 installNativePort({Port:MB_CommPort,Connection:MB_Connection,native:true,
     createUSB:native?()=>new window.CapacitorUSBSerial():navigator.serial?()=>new BrowserUSBSerial():null,
     createBLE:native?()=>new window.CapacitorBLESerial():navigator.bluetooth?()=>new BrowserBLESerial():null,
-    reportError:error=>MB_editor.reportError(error)});
+    reportError:error=>{
+        console.warn('CoCube connection:',error);
+        const message=(error.message||'')+' '+(error.name||'');
+        const ble=/GATT|Bluetooth/i.test(message)||MB_connection.portName==='BLE';
+        const text=/GATT|disconnected|not connected|NetworkError/i.test(message)?
+            GetText.localize(ble?'Bluetooth disconnected. Please connect again.':'Connection lost. Please connect again.'):error;
+        MB_editor.reportError(text);
+    }});
 installConnectionLifecycle(MB_Connection,{
     requestAnimationFrame:callback=>window.requestAnimationFrame(callback),
     cancelAnimationFrame:id=>window.cancelAnimationFrame(id),
@@ -38,6 +45,10 @@ window.CoCubeAndroid={
         overlay.setAttribute('role','status');overlay.textContent='CoCube ICON';
         document.body.append(overlay);
         try{
+            // Release camera/worker resources and transient results before ICON.
+            window.dispatchEvent(new Event('cocube-mb3-suspend'));
+            Menus.close();MB_editor.removeResultBubbles();
+            window.GP_closeBoardie?.();
             // Stop and finish outstanding writes before the other editor owns the transport.
             if(MB_connection.isConnected()){
                 await MB_editor.saveBeforeRun();

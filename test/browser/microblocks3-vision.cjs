@@ -68,6 +68,22 @@ const dir='artifacts/map-ai-qa';
   await page.locator('.learning-close').tap();
   assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'off');
   assert.equal(await page.evaluate(()=>qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),true);
+  // Switch editors with actual inference active, not just an idle camera UI.
+  await page.evaluate(()=>CoCubeLearning.panel.show('ai'));
+  await page.locator('.learning-ai .learning-primary').tap();
+  await page.waitForFunction(()=>CoCubeLearning.vision.snapshot?.body,null,{timeout:60000});
+  await page.evaluate(()=>{
+   const b=MB_Parser.blockFor(['CoCube AI available'],true);MB_editor.addBlockToScriptsAt(b,40,40);
+   MB_editor.showResultOn(b,'1.00',false);
+  });
+  assert.equal(await page.evaluate(()=>MB_editor.resultBubbles.size),1);
+  await page.evaluate(()=>CoCubeAndroid.showIcon());
+  assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'off');
+  assert.equal(await page.evaluate(()=>CoCubeLearning.vision.worker),null);
+  assert.equal(await page.evaluate(()=>MB_editor.resultBubbles.size),0);
+  assert.equal(await page.evaluate(()=>qaStreams.every(s=>s.getTracks().every(t=>t.readyState==='ended'))),true);
+  await page.screenshot({path:`${dir}/ai-camera-icon-handoff.png`});
+  await page.evaluate(()=>CoCubeAndroid.hideIcon());
   await page.evaluate(()=>{qaDenyCamera=true;CoCubeLearning.panel.show('ai');});
   await page.locator('.learning-ai .learning-primary').tap();await page.waitForFunction(()=>CoCubeLearning.vision.phase==='off'&&!!CoCubeLearning.vision.errorKey);
   assert.match(await page.locator('.learning-ai [role=status]').innerText(),/摄像头/);

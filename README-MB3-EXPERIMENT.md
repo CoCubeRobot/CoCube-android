@@ -171,3 +171,29 @@ npm run test:ai
 | `npm run test:ai:camera` | Chromium 原生 getUserMedia 管线，手势丢失／恢复、真实 VM 看门狗及摄像头释放 |
 
 截图保存在 `artifacts/map-ai-qa/`，没有申请系统录屏权限。执行测试的传感器样本是明确的输入夹具，VM 回执和屏幕输出由真实 WASM VM 生成。摄像头输入为官方图片或本地生成视频，未验证物理摄像头或真实 CoCube 运动。Boardie 是可拖动的桌面模拟板，不模拟小车运动、定位垫、夹爪或 ToF 等实体传感器。
+
+
+## AI 反馈更新（2026-11-04，仅实验 Web）
+
+- 修复语言切换重建项目时 AI 变量地址改变、后台函数编译入口丢失的问题；串行执行语言重建和地图/AI 后台任务准备。
+- 浏览器 BLE 在连接各阶段和发送途中断开时清理状态；通信轮询也处理已断开的端口，避免界面保留旧连接状态。错误提示适配中英西语。
+- 没有显式等待的、直接使用 AI 积木的永久循环增加 10ms 轮询间隔。普通循环及已有顶层等待的循环保持原编译行为。此为网页编译层调整，不修改固件。
+- AI 库升级到1.3：手势/身体/人脸/物体四组有标题；手和身体检测积木各归其组。新增六个帽子入口（手、手势、身体、举手、人脸、物体），保持识别状态只执行一次，解除后再次识别可重触发。帽子在实验编辑器中编译为已有 VM 的条件任务，无需新固件指令；当前 `.ubp` 的新帽子需使用本实验编辑器。
+- 标准地图提供迷宫、赛道、足球，裁切到印刷坐标网格0–300/0–200；选择后图片嵌入项目。自定义图片导入和尺寸设置继续提供。
+- 切 ICON 前停止相机流/Worker、关闭地图/AI 面板和清理编辑器结果浮层；两个项目仍各自保留。没有安装反馈者的浏览器插件，插件注入的内容未独立复现。
+- CoCube 兼容固件（版本>=300）的首次连接不自动请求版本文件或弹出升级提示。手动固件更新入口和原有过旧固件判断保留。
+- 构建版中 CoCube、外接模块、LED Display、8 Bit Graphics 依赖核对通过。没有处理丢定位，也没有更新正式 Web、Android、iOS、NLD 或固件。
+
+本轮验证：27项相关 Node 测试、四模式十二个真实VM示例、六帽子边沿触发/再触发、无等待绘屏循环通信响应、中文/英文/西语连续切换、四种真实模型、本地摄像头管线+VM、相机运行中 ICON 切换，以及桌面/横屏/竖屏触摸和截图。
+本机没有连接 CoCube；真实 USB/BLE 长时间运行、实际地图坐标仍待连车复测。
+
+```sh
+node --test test/mb3-map.test.mjs test/mb3-vision.test.mjs test/mb3-browser-ble.test.mjs test/js-editor-native.test.mjs
+node test/browser/microblocks3-ai-feedback.cjs
+node test/browser/microblocks3-feedback-ui.cjs
+node test/browser/microblocks3-vision.cjs
+npm run test:ai:vm
+npm run test:ai:models
+npm run test:ai:ui
+npm run test:ai:camera
+```

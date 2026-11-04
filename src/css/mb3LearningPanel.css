@@ -149,3 +149,14 @@
 .learning-topbar-button{position:relative}
 .learning-camera-active{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--color-boolean-green);pointer-events:none}
 .learning-camera-active[hidden]{display:none}
+
+.learning-map-choices{display:flex;flex-direction:column;gap:12px;padding:12px}
+.learning-map-choice{display:flex;align-items:center;gap:16px;width:100%;text-align:start;font-size:18px;min-height:86px}
+.learning-map-choice img{width:108px;aspect-ratio:3/2;object-fit:cover;border-radius:4px;flex-shrink:0}
+.learning-maps-window .window__body{overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+.learning-toolbar{flex-wrap:wrap}
+@media(max-height:450px){
+ .learning-map-choices{gap:8px;padding:8px}
+ .learning-map-choice{min-height:62px;padding:8px;gap:12px}
+ .learning-map-choice img{width:80px}
+}

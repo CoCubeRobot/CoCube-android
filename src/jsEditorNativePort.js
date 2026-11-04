@@ -83,13 +83,15 @@ export function installConnectionLifecycle(Connection, environment) {
         const port = this.port;
         const process = () => {
             if (this.port !== port || this.platformPaused) return;
-            if (port.isConnected()) this.updateConnection();
+            // updateConnection also handles a port that has just disconnected.
+            // Skipping it leaves the IDE's connected UI and tasks stale forever.
+            this.updateConnection();
             if (this.port !== port || this.platformPaused) return;
             this.processingFrame = environment.requestAnimationFrame(process);
         };
         this.processingFrame = environment.requestAnimationFrame(process);
         this.processingTimer = environment.setInterval(() => {
-            if (this.port === port && !this.platformPaused && environment.hidden() && port.isConnected()) {
+            if (this.port === port && !this.platformPaused && environment.hidden()) {
                 this.updateConnection();
             }
         }, 50);

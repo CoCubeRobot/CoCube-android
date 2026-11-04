@@ -49,7 +49,7 @@ const {chromium}=require('playwright');
   await page.goto((process.env.COCUBE_TEST_URL||'http://127.0.0.1:4220')+'/');
   await page.waitForFunction(()=>window.CoCubeMB3Ready);
   await page.evaluate(()=>{const original=MB_connection.justConnected;MB_connection.justConnected=async function(){await original.call(this);window.mockReady=true;};return MB_connection.connect('serial');});
-  if(Number(process.env.COCUBE_MOCK_VM||421)<421){await page.locator('win-.confirm .window__buttons button').filter({hasText:/^No$/}).tap();}
+  if(Number(process.env.COCUBE_MOCK_VM||421)>=300)assert.equal(await page.locator('win-.confirm').count(),0,'Compatible CoCube firmware must not prompt for an automatic update');
   await page.waitForFunction(()=>window.mockReady,null,{timeout:60000});
   assert.equal(await page.evaluate(()=>MB_connection.vmVersion),Number(process.env.COCUBE_MOCK_VM||421));
   assert(await page.locator('.top-bar__controls-connect').evaluate(e=>e.classList.contains('--is-connected')));

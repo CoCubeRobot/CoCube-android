@@ -1,6 +1,6 @@
 module 'CoCube AI'
 author 'CoCube'
-version 1 2
+version 1 3
 variables _cocube_ai_lease _cocube_ai_hand _cocube_ai_body _cocube_ai_gesture _cocube_ai_gesture_name _cocube_ai_angle _cocube_ai_left_raised _cocube_ai_right_raised _cocube_ai_hand_x _cocube_ai_hand_y _cocube_ai_body_x _cocube_ai_body_y _cocube_ai_face_count _cocube_ai_face_x _cocube_ai_face_y _cocube_ai_face_width _cocube_ai_face_height _cocube_ai_object_labels _cocube_ai_object_x _cocube_ai_object_y _cocube_ai_object_width _cocube_ai_object_height _cocube_ai_mode
 choices ai_modes 'ai;hands' 'ai;body' 'ai;face' 'ai;objects'
 choices ai_gestures 'ai;palm' 'ai;fist' 'ai;thumb up' 'ai;thumb down' 'ai;victory' 'ai;pointing up' 'ai;I love you'
@@ -9,30 +9,44 @@ choices ai_face_properties X Y width height
 choices ai_object_properties X Y width height
 choices ai_hand_parts 'ai;palm center' 'ai;wrist' 'ai;thumb' 'ai;index finger' 'ai;middle finger' 'ai;ring finger' 'ai;little finger'
 choices ai_body_parts 'ai;nose' 'ai;left shoulder' 'ai;right shoulder' 'ai;left wrist' 'ai;right wrist' 'ai;left hip' 'ai;right hip'
+choices ai_sides 'ai;left' 'ai;right'
 description 'Camera recognition runs on the connected phone or computer. Results are valid only while the editor is connected and recognition is active. Coordinates are 0-100 across the camera image; -1 means unavailable.'
 
   spec 'r' 'CoCube AI available' 'AI recognition available?'
   spec 'r' 'CoCube AI mode available' '_ recognition available?' 'menu.ai_modes' 'ai;hands'
-  spec 'r' 'CoCube AI hand detected' 'hand detected?'
-  spec 'r' 'CoCube AI body detected' 'body detected?'
   space
+  spec 'h' 'CoCube AI when hand' 'when hand detected'
+  spec 'h' 'CoCube AI when gesture' 'when gesture is _' 'menu.ai_gestures' 'ai;palm'
+  spec 'r' 'CoCube AI hand detected' 'hand detected?'
   spec 'r' 'CoCube AI gesture is' 'gesture is _' 'menu.ai_gestures' 'ai;palm'
   spec 'r' 'CoCube AI gesture' 'current gesture'
   spec 'r' 'CoCube AI hand angle' 'hand direction'
   spec 'r' 'CoCube AI hand X' 'hand _ X' 'menu.ai_hand_parts' 'ai;palm center'
   spec 'r' 'CoCube AI hand Y' 'hand _ Y' 'menu.ai_hand_parts' 'ai;palm center'
   space
+  spec 'h' 'CoCube AI when body' 'when body detected'
+  spec 'h' 'CoCube AI when raised' 'when _ hand raised' 'menu.ai_sides' 'ai;left'
+  spec 'r' 'CoCube AI body detected' 'body detected?'
   spec 'r' 'CoCube AI left raised' 'left hand raised?'
   spec 'r' 'CoCube AI right raised' 'right hand raised?'
   spec 'r' 'CoCube AI body X' 'body _ X' 'menu.ai_body_parts' 'ai;left wrist'
   spec 'r' 'CoCube AI body Y' 'body _ Y' 'menu.ai_body_parts' 'ai;left wrist'
   space
+  spec 'h' 'CoCube AI when face' 'when face detected'
   spec 'r' 'CoCube AI face detected' 'face detected?'
   spec 'r' 'CoCube AI face count' 'face count'
   spec 'r' 'CoCube AI face property' 'face _' 'menu.ai_face_properties' 'X'
   space
+  spec 'h' 'CoCube AI when object' 'when object _ detected' 'menu.ai_objects' 'ai;person'
   spec 'r' 'CoCube AI object detected' 'object _ detected?' 'menu.ai_objects' 'ai;person'
   spec 'r' 'CoCube AI object property' 'object _ _' 'menu.ai_objects menu.ai_object_properties' 'ai;person' 'X'
+
+to 'CoCube AI when hand' { }
+to 'CoCube AI when gesture' gesture { }
+to 'CoCube AI when body' { }
+to 'CoCube AI when raised' side { }
+to 'CoCube AI when face' { }
+to 'CoCube AI when object' object { }
 
 to '_CoCube AI receive' {
   repeatUntil (_cocube_ai_lease <= 0) {

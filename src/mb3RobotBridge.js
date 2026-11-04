@@ -6,8 +6,27 @@ import {learningText} from './mb3LearningPanel.js';
 
 export class LearningRobotBridge {
     constructor(panel) {
-        this.panel=panel;this.services=new Map();this.epoch=0;this.writing=false;this.lastAI=0;this.internalRoots=new WeakMap();
-        const handle=MB_connection.handleMessage;const bridge=this;
+        this.panel=panel;this.services=new Map();this.epoch=0;this.writing=false;this.serviceQueue=Promise.resolve();
+        // Language/undo rebuilds create a new project. Its first sync must keep
+        // these background compilation roots, which are never saved as scripts.
+        const scan=MB_Project.prototype.scriptsToScan;
+        const bridge=this,load=MB_Project.prototype.loadFromString;
+        MB_Project.prototype.loadFromString=function(...args){
+            const result=load.apply(this,args),indices=bridge.languageIndices;
+            // The board still holds the same named variables. A new project's
+            // allocation order must not change their addresses during translation.
+            if(MB_editor.coCubeLearningRelocalizing&&indices){
+                const names=new Set(this.allVariableNames());
+                this.varIndices=new Map([...indices.map].filter(([name])=>names.has(name)));
+                this.nextVarIndex=indices.next;
+            }
+            return result;
+        };
+        MB_Project.prototype.scriptsToScan=function(...args){
+            const roots=['_CoCube AI receive','CoCube map sync'].filter(op=>this.functionNamed(op));
+            return [...scan.apply(this,args),...roots.map(op=>[0,0,MB_Parser.blockFor([[op]])])];
+        };
+        const handle=MB_connection.handleMessage;
         MB_connection.handleMessage=function(message){
             handle.call(this,message);
             if(message[1]===this.msgNameToID('broadcastMsg')){
@@ -57,7 +76,14 @@ export class LearningRobotBridge {
         if(select)editor.selectLibrary(name);
         return project;
     }
-    async startService(key,name,text,op,lease,values={}) {
+    startService(...args) {
+        const epoch=this.epoch,project=MB_editor.project;
+        // Map and camera may be enabled together; their code stores share one
+        // CRC reply slot, so prepare one background service at a time.
+        const task=this.serviceQueue.then(()=>epoch===this.epoch&&project===MB_editor.project?this.prepareService(...args):false);
+        this.serviceQueue=task.catch(()=>{});return task;
+    }
+    async prepareService(key,name,text,op,lease,values={}) {
         const epoch=this.epoch,aiEpoch=this.aiEpoch,editor=MB_editor,project=editor.project;
         const canceled=()=>epoch!==this.epoch||(key==='ai'&&aiEpoch!==this.aiEpoch)||editor.project!==project;
         if(!MB_connection.connectedToBoard()||MB_connection.busy())throw new Error('Connect a CoCube first.');
@@ -67,15 +93,7 @@ export class LearningRobotBridge {
         // Keep the service as a background function, as MicroBlocks' microphone
         // sampler does. Reachability roots are transient and never serialized as
         // user scripts or inserted into the canvas.
-        let roots=this.internalRoots.get(project);
-        if(!roots){
-            roots=new Map();this.internalRoots.set(project,roots);
-            const scan=project.scriptsToScan;
-            project.scriptsToScan=function(...args){
-                return [...scan.apply(this,args),...[...roots.values()].filter(b=>this.functionNamed(b.selector)).map(b=>[0,0,b])];
-            };
-        }
-        if(!roots.has(op)){roots.set(op,MB_Parser.blockFor([[op]]));editor.scriptChanged();}
+        editor.scriptChanged();
         if(!(await editor.saveBeforeRun()))throw new Error('Could not prepare blocks. Try again.');
         if(canceled()||!MB_connection.connectedToBoard())return false;
         const manager=editor.codeManager,entry=manager.chunkIDs.get(op);
@@ -84,7 +102,7 @@ export class LearningRobotBridge {
         this.services.set(key,service);
         for(const [name,value]of Object.entries(values))manager.setVar(project.indexForVar(name),value);
         manager.setVar(project.indexForVar(lease),15);
-        await MB_connection.sendQueue;
+        await MB_connection.sendQueue;await MB_connection.port?.drain?.();
         if(canceled()){this.stopService(key);return false;}
         manager.runChunk(entry[0]);return true;
     }
@@ -124,6 +142,15 @@ export class LearningRobotBridge {
             .catch(error=>{this.nextAIStart=Date.now()+2000;this.onAIError?.(error);}).finally(()=>{this.startingAI=null;});
     }
     stopAI() {this.aiEpoch++;this.latestAI=null;this.stopService('ai');}
+    async pauseForLanguageChange() {
+        this.epoch++;this.aiEpoch++;
+        while(this.writing)await new Promise(resolve=>setTimeout(resolve,5));
+        await this.serviceQueue;
+        for(const key of [...this.services.keys()])this.stopService(key);
+        await MB_connection.sendQueue;await MB_connection.port?.drain?.();
+        if(MB_connection.connectedToBoard())await MB_connection.sendMsgSync('pingMsg');
+        this.languageIndices={map:new Map(MB_editor.project.varIndices),next:MB_editor.project.nextVarIndex};
+    }
     aiValues(snapshot) {
         return {_cocube_ai_mode:'ai;'+snapshot.mode,_cocube_ai_hand:!!snapshot.hand,_cocube_ai_body:!!snapshot.body,_cocube_ai_gesture:snapshot.gestureID,
             _cocube_ai_gesture_name:learningText(GESTURE_TEXT[snapshot.gestureID]),_cocube_ai_angle:snapshot.angle,
