@@ -24,6 +24,10 @@ Files: `src/mb3-alpha/precompiled/vm_cocube.bin` and dated all-in-one/app0/manif
 - [x] Actual browser firmware URL bytes and menu selection; canceling port choice no longer reports an error. Genuine serial open errors retain the upstream error path.
 - [x] Actual Boardie reports VM 427 and executes a newly added VM primitive.
 - [x] Final regression: 66 Node tests and all 17 browser suites pass (21 stages including sync/build/fixtures/Node). Firmware prompt and editor/library screenshots inspected. Report: `artifacts/alpha-firmware-20261201-final/results.json`.
-- [ ] Deploy only the independent Alpha site; verify deployed hardware/Boardie bytes and repeat firmware menu test.
+- [x] Deployed only `cocube-microblocks3-alpha` (`mb3-alpha`), deployment `4b7a3d56`, application commit `3ce64a7`. All 68 checked live files match tested dist, including canonical/dated hardware firmware, manifest and both Boardie runners. Live firmware menu, cancellation, VM 427 primitive execution, cold/warm cache reloads pass; live firmware prompt screenshot inspected. Hash report: `artifacts/alpha-firmware-20261201-final/live-assets.json`.
+
+Alpha URL: https://cocube-microblocks3-alpha.pages.dev/
+
+Dated all-in-one: https://cocube-microblocks3-alpha.pages.dev/mb3-alpha/firmware/20261201/vm_cocube_all.bin
 
 Run `npm run test:alpha:web`. Tests record failure logs and final results separately. Hardware flashing, electrical timing and real CoCube movement are not claimed by these browser/VM tests.
