@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-28 16:43+0200\n"
-"PO-Revision-Date: 2026-10-24 12:51+0000\n"
+"PO-Revision-Date: 2026-11-19 08:51+0000\n"
 "Last-Translator: Ralf Krause <ralf.krause@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/microblocks/ide/"
 "de/>\n"
@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. Name of data type, as in the dropdown menu in the ( (123) is a ( number v ) ) block
 msgid "number"
@@ -174,7 +174,7 @@ msgstr "zeige Diagramm"
 
 #. String in file picker and library dialogs
 msgid "Add Library"
-msgstr "füge Modul hinzu"
+msgstr "lade Bibliothek"
 
 #. Block right-click context menu tooltip
 msgid "duplicate these blocks"
@@ -239,7 +239,7 @@ msgstr "Firmware wird installiert..."
 
 #. String in file picker and library dialogs
 msgid "library information"
-msgstr "zeige Modulinformation"
+msgstr "zeige Bibliotheksinformation"
 
 #. String in file picker and library dialogs
 msgid "File Save"
@@ -299,7 +299,7 @@ msgstr "gibt das Produkt der beiden Zahlen zurück."
 
 #. String in file picker and library dialogs
 msgid "Could not fetch library."
-msgstr "Modul konnte nicht geladen werden."
+msgstr "Bibliothek konnte nicht geladen werden."
 
 #. Language menu tooltip
 msgid "Language"
@@ -766,7 +766,7 @@ msgstr "verwirrt"
 
 #. NeoPixel library block
 msgid "attach _ LED NeoPixel strip to pin _"
-msgstr "verbinde NeoPixel mit _ LEDs an Pin _"
+msgstr "verbinde NeoPixel-Streifen mit _ LEDs an Pin _"
 
 #. Citilab ED1 Buttons library block
 msgid "capacitive sensor _"
@@ -2438,8 +2438,8 @@ msgstr "zeige Implementationsblöcke"
 #. Settings menu tooltip
 msgid "show blocks and variables that are internal to libraries (i.e. those whose name begins with underscore)"
 msgstr ""
-"zeige auch Blöcke und Variablen an, die nur intern in Modulen verwendet "
-"werden (d.h. solche, deren Name mit einem Unterstrich beginnen)"
+"zeige auch Blöcke und Variablen, die nur intern in Bibliotheken verwendet "
+"werden (d.h. deren Name mit einem Unterstrich beginnen)"
 
 #. Settings menu tooltip
 msgid "when plugging a board, automatically read its contents into the IDE if the current project is empty"
@@ -2499,7 +2499,7 @@ msgstr "MicroBlocks wird auf das Board geladen..."
 
 #. Settings menu option
 msgid "export functions as library"
-msgstr "exportiere Funktionen als Modul"
+msgstr "exportiere Funktionen als Bibliothek"
 
 #. Settings menu option
 msgid "hide advanced blocks"
@@ -2567,7 +2567,7 @@ msgstr "System"
 
 #. String in file picker and library dialogs
 msgid "New library name?"
-msgstr "Name für das neue Modul?"
+msgstr "Name der neuen Bibliothek?"
 
 #. Scripting area right-click context menu
 msgid "show all block definitions"
@@ -2604,7 +2604,7 @@ msgstr "Datei konnte auf dem Server nicht gefunden werden."
 
 #. String in file picker and library dialogs
 msgid "built-in library"
-msgstr "Integriertes Modul"
+msgstr "Integrierte Bibliothek"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Command Block"
@@ -2690,8 +2690,8 @@ msgstr "Abhängigkeit Pfad, Name oder URL?"
 #. String in file picker and library dialogs
 msgid "If you are adding a library that's built into MicroBlocks, you can just enter its name."
 msgstr ""
-"Wenn du ein Modul hinzufügst, das in MicroBlocks integriert ist, kannst Du "
-"den Namen eingeben."
+"Um eine in MicroBlocks integrierte Bibliothek hinzuzufügen, kannst du "
+"einfach deren Namen angeben."
 
 #. String in file picker and library dialogs
 msgid "Tag name?"
@@ -3106,8 +3106,8 @@ msgstr "Virtual Machine Version"
 #. Settings menu tooltip
 msgid "do not show blocks and variables that are internal to libraries (i.e. those whose name begins with underscore)"
 msgstr ""
-"zeige keine Blöcke und Variablen an, die nur intern in Modulen verwendet "
-"werden (d.h. solche, deren Name mit einem Unterstrich beginnen)"
+"zeige keine Blöcke und Variablen, die nur intern in Bibliotheken verwendet "
+"werden (d.h. deren Name mit einem Unterstrich beginnen)"
 
 #. Project menu option
 msgid "put file on board"
@@ -3188,8 +3188,8 @@ msgstr "Okay"
 #. String in file picker and library dialogs
 msgid "If your library is in the Libraries folder in your local MicroBlocks project folder, you need to prefix it with a slash (/)."
 msgstr ""
-"Wenn sich das Modul im Ordner \"Libraries\" im lokalen MicroBlocks-"
-"Projektordner befindet, muss du einen Schrägstrich (/) voranstellen."
+"Wenn sich die Bibliothek im Unterordner \"Libraries\" in deinem MicroBlocks-"
+"Projektordner befindet, musst du einen Schrägstrich (/) voranstellen."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 #. The [l] tag turns into an icon of a mouse with the left button pressed
@@ -3551,7 +3551,7 @@ msgstr "setze serielle Verzögerung"
 
 #. Settings menu option
 msgid "disable autoloading board libraries"
-msgstr "lade Board-Module nicht automatisch"
+msgstr "lade Board-Bibliotheken nicht automatisch"
 
 #. Script right-click context menu
 msgid "copy script"
@@ -3575,7 +3575,7 @@ msgstr "nur Zahlen"
 
 #. Library label right click context menu option
 msgid "delete library"
-msgstr "entferne Modul"
+msgstr "entferne Bibliothek"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Button"
@@ -3773,7 +3773,7 @@ msgstr "kopiere in die Zwischenablage"
 
 #. String in file picker and library dialogs
 msgid "Path, name or URL for library?"
-msgstr "Pfad, Name oder URL des Moduls?"
+msgstr "Pfad, Name oder URL der Bibliothek?"
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Hat Block"
@@ -3846,7 +3846,7 @@ msgstr "Eingabe"
 
 #. Library label right click context menu option
 msgid "export this library"
-msgstr "exportiere dieses Modul"
+msgstr "exportiere diese Bibliothek"
 
 #. Project source folder
 msgid "Examples"
@@ -3868,8 +3868,8 @@ msgstr ""
 #. String in file picker and library dialogs
 msgid "If the library is hosted online, please input its full URL."
 msgstr ""
-"Wenn das Modul online bereitgestellt ist, musst du die vollständige URL "
-"eingeben."
+"Falls die Bibliothek online bereitgestellt ist, musst du ihre vollständige "
+"URL angeben."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 #. The [l] tag turns into an icon of a mouse with the left button pressed
@@ -3881,7 +3881,7 @@ msgstr ""
 #. The [l] tag turns into an icon of a mouse with the left button pressed
 #. The [r] tag turns into an icon of a mouse with the right button pressed
 msgid "[l] to show the blocks in this library. [r] menu."
-msgstr "[l] zeige die Blöcke in diesem Modul. [r] Menü."
+msgstr "[l] zeige die Blöcke dieser Bibliothek. [r] Menü."
 
 #. Tip Bar label or text (at the bottom of the IDE, gives info on the currently hovered element)
 msgid "Block Category"
@@ -4029,7 +4029,7 @@ msgstr "zeichne Bild _ bei x _ y _"
 
 #. Settings menu option
 msgid "autoload board libraries"
-msgstr "lade Board-Module automatisch"
+msgstr "lade Board-Bibliotheken automatisch"
 
 #. Cutebot Pro library block dropdown option
 msgid "180 degrees"
@@ -6755,7 +6755,7 @@ msgstr "#SVG#wave-noise Gate _"
 msgid "Reconnect to the board by clicking the \"Connect\" button."
 msgstr ""
 "Verbinde MicroBlocks neu mit dem Board. Klicke dafür auf die Taste "
-"\"verbinden\"."
+"\"Verbinden\"."
 
 #. Analog Synthesis library block
 msgid "set frequency ramp from _ % to _ % for gate _"
@@ -8629,7 +8629,7 @@ msgstr "MP3 setze Lautstärke _ (0-30)"
 
 #. Library label right click context menu option
 msgid "reload library"
-msgstr "lade Modul neu"
+msgstr "lade Bibliothek neu"
 
 #. Example string. Tells the user this input accepts a list of strings.
 msgid "a list of strings"
@@ -9132,7 +9132,7 @@ msgstr "beide, gegenläufig"
 
 #. String in file picker and library dialogs
 msgid "That URL does not return a MicroBlocks library."
-msgstr "Dieser URL liefert keine MicroBlocks-Bibiothek."
+msgstr "Diese URL liefert keine MicroBlocks-Bibiothek zurück."
 
 #. KidsIOT library choice. Move both motors at the same rate, but opposite to
 #. each other. If value is 50, motor A will move at speed 50 and motor B will
@@ -9174,10 +9174,1091 @@ msgstr "lösche veralteten Block …"
 
 #. Block right-click context menu
 msgid "add to library"
-msgstr "füge zur Bibliothek hinzu"
+msgstr "füge zu Bibliothek hinzu"
 
 #. Add library error message
 msgid "A library with that name is already in the project. Remove it first to make a new one."
 msgstr ""
 "Eine Bibliothek mit diesem Namen ist bereits im Projekt vorhanden. Entferne "
-"sie zuerst, um eine neue zu erstellen."
+"diese zuerst, bevor du eine neue erstellst."
+
+#. Color name input.
+msgid "cyan"
+msgstr "cyan"
+
+#. Color name input.
+msgid "magenta"
+msgstr "magenta"
+
+#. Library name
+msgid "Nezha ESP32 Motor"
+msgstr "Nezha ESP32 Motor"
+
+#. Nezha ESP32 Motor library choice
+msgid "low"
+msgstr "langsam"
+
+#. Nezha ESP32 Motor library choice
+msgid "medium"
+msgstr "mittel"
+
+#. Nezha ESP32 Motor library choice
+msgid "high"
+msgstr "schnell"
+
+#. Nezha ESP32 Motor library choice
+msgid "mm"
+msgstr "mm"
+
+#. Nezha ESP32 Motor library choice
+msgid "counterclockwise"
+msgstr "gegen Uhrzeiger"
+
+#. Nezha ESP32 Motor library choice
+msgid "shortest path"
+msgstr "auf kürzestem Weg"
+
+#. Nezha ESP32 Motor library choice
+msgid "no wait"
+msgstr "ohne Warten"
+
+#. Nezha ESP32 Motor library choice
+msgid "wait until done"
+msgstr "Warten auf Ende"
+
+#. Nezha ESP32 Motor library block
+msgid "read motor _ absolute angle (degrees)"
+msgstr "lies Motor _ absoluten Winkel (in °)"
+
+#. Nezha ESP32 Motor library block
+msgid "read motor _ relative angle (degrees)"
+msgstr "lies Motor _ relativen Winkel (in °)"
+
+#. Nezha ESP32 Motor library block
+msgid "read motor _ speed (degrees/sec)"
+msgstr "lies Motor _ Tempo (in °/s)"
+
+#. Nezha ESP32 Motor library block
+msgid "turn motor _ speed _ % direction _ to absolute angle _"
+msgstr "drehe Motor _ Tempo _ % Richtung _ auf absoluten Winkel _ °"
+
+#. Nezha ESP32 Motor library block
+msgid "turn motor _ speed _ % direction _ for _ _"
+msgstr "drehe Motor _ mit Tempo _ % Richtung _ für _ _"
+
+#. Nezha ESP32 Motor library block
+msgid "reset motor _ position"
+msgstr "setze Position von Motor _ zurück"
+
+#. Nezha ESP32 Motor library block
+msgid "drive robot at _ % speed _ with _ acceleration for _ _"
+msgstr "fahre Robot mit Tempo _ % _ und Beschleunigung _ für _ _"
+
+#. Nezha ESP32 Motor library block
+msgid "run robot left wheel speed _ % right wheel speed _ %"
+msgstr "fahre Robot mit Tempo linkes Rad _ % rechtes Rad _ %"
+
+#. Nezha ESP32 Motor library block
+msgid "set robot left wheel _ right wheel _"
+msgstr "setze Robot linkes Rad _ rechtes Rad _"
+
+#. Nezha ESP32 Motor library block
+msgid "set robot wheel diameter _ mm"
+msgstr "setze Robot Raddurchmesser _ mm"
+
+#. Nezha ESP32 Motor library block
+msgid "stop robot"
+msgstr "stoppe Robot"
+
+#. Nezha ESP32 Motor library block
+msgid "turn robot at _ % speed with _ acceleration by _ degrees"
+msgstr "drehe Robot mit Tempo _ % und Beschleunigung _ um Winkel _ °"
+
+#. Nezha ESP32 Motor library block
+msgid "start motor _ speed _ % direction _"
+msgstr "starte Motor _ mit Tempo _ % Richtung _"
+
+#. Nezha ESP32 Motor library block
+msgid "stop motor _"
+msgstr "stoppe Motor _"
+
+#. Library name
+msgid "Nezha ESP32 Speech Recognition"
+msgstr "Nezha ESP32 Spracherkennung"
+
+#. Nezha ESP32 Speech Recognition library choice
+msgid "CN"
+msgstr "CN"
+
+#. Nezha ESP32 Speech Recognition library choice
+msgid "EN"
+msgstr "EN"
+
+#. Nezha ESP32 Speech Recognition library block
+msgid "disable speech recognition"
+msgstr "deaktiviere Spracherkennung"
+
+#. Nezha ESP32 Speech Recognition library block
+msgid "enable speech recognition _"
+msgstr "aktiviere Spracherkennung _"
+
+#. Nezha ESP32 Speech Recognition library block
+msgid "when _ recognized broadcast _"
+msgstr "wenn _ erkannter Broadcast _"
+
+#. Library name
+msgid "Planet X Color"
+msgstr "Planet X Farbe"
+
+#. Planet X Color library block
+msgid "color sensor detected _ ?"
+msgstr "Farbsensor _ erkannt?"
+
+#. Planet X Color library block
+msgid "color sensor hue (0-360)"
+msgstr "Farbsensor Farbton (0-360)"
+
+#. Library name
+msgid "Planet X Gesture"
+msgstr "Planet X Gestensensor"
+
+#. Planet X Gesture library choice
+msgid "up"
+msgstr "hoch"
+
+#. Planet X Gesture library choice
+msgid "down"
+msgstr "runter"
+
+#. Planet X Gesture library choice
+msgid "wave"
+msgstr "Welle"
+
+#. Planet X Gesture library block
+msgid "gesture sensor detected _ ?"
+msgstr "Gestensensor _ erkannt?"
+
+#. Library name
+msgid "Planet X Speech"
+msgstr "Planet X Sprache"
+
+#. Planet X Speech library choice
+msgid "hello Xiaoen"
+msgstr "hello Xiaoen"
+
+#. Planet X Speech library choice
+msgid "turn headlights on"
+msgstr "turn headlights on"
+
+#. Planet X Speech library choice
+msgid "turn headlights off"
+msgstr "turn headlights off"
+
+#. Planet X Speech library choice
+msgid "move forward"
+msgstr "move forward"
+
+#. Planet X Speech library choice
+msgid "move backward"
+msgstr "move backward"
+
+#. Planet X Speech library choice
+msgid "line-tracking mode"
+msgstr "line-tracking mode"
+
+#. Planet X Speech library choice
+msgid "obstacle-avoidance mode"
+msgstr "obstacle-avoidance mode"
+
+#. Planet X Speech library choice
+msgid "park"
+msgstr "park"
+
+#. Planet X Speech library choice
+msgid "start device"
+msgstr "start device"
+
+#. Planet X Speech library choice
+msgid "stop device"
+msgstr "stop device"
+
+#. Planet X Speech library choice
+msgid "pause operation"
+msgstr "pause operation"
+
+#. Planet X Speech library choice
+msgid "resume operation"
+msgstr "resume operation"
+
+#. Planet X Speech library choice
+msgid "increase level"
+msgstr "increase level"
+
+#. Planet X Speech library choice
+msgid "decrease level"
+msgstr "decrease level"
+
+#. Planet X Speech library choice
+msgid "play music"
+msgstr "play music"
+
+#. Planet X Speech library choice
+msgid "stop music"
+msgstr "stop music"
+
+#. Planet X Speech library choice
+msgid "next track"
+msgstr "next track"
+
+#. Planet X Speech library choice
+msgid "run function one"
+msgstr "run function one"
+
+#. Planet X Speech library choice
+msgid "run function two"
+msgstr "run function two"
+
+#. Planet X Speech library choice
+msgid "learned phrase 1"
+msgstr "gelernter Text 1"
+
+#. Planet X Speech library choice
+msgid "learned phrase 2"
+msgstr "gelernter Text 2"
+
+#. Planet X Speech library choice
+msgid "learned phrase 3"
+msgstr "gelernter Text 3"
+
+#. Planet X Speech library choice
+msgid "learned phrase 4"
+msgstr "gelernter Text 4"
+
+#. Planet X Speech library choice
+msgid "learned phrase 5"
+msgstr "gelernter Text 5"
+
+#. Planet X Speech library choice
+msgid "learned phrase 6"
+msgstr "gelernter Text 6"
+
+#. Planet X Speech library choice
+msgid "learned phrase 7"
+msgstr "gelernter Text 7"
+
+#. Planet X Speech library choice
+msgid "learned phrase 8"
+msgstr "gelernter Text 8"
+
+#. Planet X Speech library choice
+msgid "learned phrase 9"
+msgstr "gelernter Text 9"
+
+#. Planet X Speech library choice
+msgid "learned phrase 10"
+msgstr "gelernter Text 10"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor clear learned phrases"
+msgstr "Spracherkennung lösche gelernte Texte"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor enter learning mode"
+msgstr "Spracherkennung beginne Lernmodus"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor heard _ ?"
+msgstr "Spracherkennung Sensor hat _ gehört?"
+
+#. Planet X Speech library block
+msgid "speech recognition sensor current code"
+msgstr "Spracherkennung aktueller Code"
+
+#. Library name
+msgid "Planet X AI Lens"
+msgstr "Planet X AI Lens"
+
+#. Planet X AI Lens library choice
+msgid "x coordinate"
+msgstr "Koordinate x"
+
+#. Planet X AI Lens library choice
+msgid "y coordinate"
+msgstr "Koordinate y"
+
+#. Planet X AI Lens library choice
+msgid "size"
+msgstr "Größe"
+
+#. Planet X AI Lens library choice
+msgid "confidence"
+msgstr "Sicherheit"
+
+#. Planet X AI Lens library choice
+msgid "ball ID"
+msgstr "Ball-ID"
+
+#. Planet X AI Lens library choice
+msgid "color ID"
+msgstr "Farb-ID"
+
+#. Planet X AI Lens library choice
+msgid "width"
+msgstr "Breite"
+
+#. Planet X AI Lens library choice
+msgid "height"
+msgstr "Höhe"
+
+#. Planet X AI Lens library choice
+msgid "face ID"
+msgstr "Gesichts-ID"
+
+#. Planet X AI Lens library choice
+msgid "card recognition"
+msgstr "Kartenerkennung"
+
+#. Planet X AI Lens library choice
+msgid "face recognition"
+msgstr "Gesichtserkennung"
+
+#. Planet X AI Lens library choice
+msgid "ball recognition"
+msgstr "Ballerkennung"
+
+#. Planet X AI Lens library choice
+msgid "line tracking"
+msgstr "Linieverfolgung"
+
+#. Planet X AI Lens library choice
+msgid "color recognition"
+msgstr "Farberkennung"
+
+#. Planet X AI Lens library choice
+msgid "feature learning"
+msgstr "Feature-Lernen"
+
+#. Planet X AI Lens library choice
+msgid "ID1"
+msgstr "ID1"
+
+#. Planet X AI Lens library choice
+msgid "ID2"
+msgstr "ID2"
+
+#. Planet X AI Lens library choice
+msgid "ID3"
+msgstr "ID3"
+
+#. Planet X AI Lens library choice
+msgid "ID4"
+msgstr "ID4"
+
+#. Planet X AI Lens library choice
+msgid "ID5"
+msgstr "ID5"
+
+#. Planet X AI Lens library choice
+msgid "offset angle"
+msgstr "Versatzwinkel"
+
+#. Planet X AI Lens library choice
+msgid "offset distance"
+msgstr "Versatzentfernung"
+
+#. Planet X AI Lens library choice
+msgid "line length"
+msgstr "Linienlänge"
+
+#. Planet X AI Lens library choice
+msgid "mouse"
+msgstr "Maus"
+
+#. Planet X AI Lens library choice
+msgid "micro:bit"
+msgstr "Micro:bit"
+
+#. Planet X AI Lens library choice
+msgid "ruler"
+msgstr "Lineal"
+
+#. Planet X AI Lens library choice
+msgid "pear"
+msgstr "Birne"
+
+#. Planet X AI Lens library choice
+msgid "boat"
+msgstr "Boot"
+
+#. Planet X AI Lens library choice
+msgid "apple"
+msgstr "Apfel"
+
+#. Planet X AI Lens library choice
+msgid "car"
+msgstr "Auto"
+
+#. Planet X AI Lens library choice
+msgid "pen"
+msgstr "Stift"
+
+#. Planet X AI Lens library choice
+msgid "airplane"
+msgstr "Flugzeug"
+
+#. Planet X AI Lens library choice
+msgid "clock"
+msgstr "Uhr"
+
+#. Planet X AI Lens library choice
+msgid "grapes"
+msgstr "Trauben"
+
+#. Planet X AI Lens library choice
+msgid "cup"
+msgstr "Tasse"
+
+#. Planet X AI Lens library choice
+msgid "turn around"
+msgstr "Karussell"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains _ ball?"
+msgstr "KI-Kamera Bild enthält Ball _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera ball _ value"
+msgstr "KI-Kamera Ball _ Wert"
+
+#. Planet X AI Lens library block
+msgid "AI camera ball count"
+msgstr "KI-Kamera Ballanzahl"
+
+#. Planet X AI Lens library block
+msgid "AI camera capture image"
+msgstr "KI-Kamera erfasse Bild"
+
+#. Planet X AI Lens library block
+msgid "AI camera any card _ value"
+msgstr "KI-Kamera beliebige Karte _ Wert"
+
+#. Planet X AI Lens library block
+msgid "AI camera card count"
+msgstr "KI-Kamera Kartenanzahl"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains a ball?"
+msgstr "KI-Kamera Bild enthält einen Ball?"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains a face?"
+msgstr "KI-Kamera Bild enthält ein Gesicht?"
+
+#. Planet X AI Lens library block
+msgid "AI camera clear learned objects"
+msgstr "KI-Kamera lösche gelernte Objekte"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains _ color card?"
+msgstr "KI-Kamera Bild enthält Farbkarte _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera color-card _ value"
+msgstr "KI-Kamera Farbkarte _ Wert"
+
+#. Planet X AI Lens library block
+msgid "AI camera color-card count"
+msgstr "KI-Kamera Farbkarte Anzahl"
+
+#. Planet X AI Lens library block
+msgid "AI camera face _ value"
+msgstr "KI-Kamera Gesicht _ Wert"
+
+#. Planet X AI Lens library block
+msgid "AI camera face count"
+msgstr "KI-Kamera Gesicht Anzahl"
+
+#. Planet X AI Lens library block
+msgid "AI camera learn object in view as _"
+msgstr "KI-Kamera lerne sichtbares Objekt als _"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains letter card _ ?"
+msgstr "KI-Kamera Bild enthält Buchstabenkarte _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera black-line _ value"
+msgstr "KI-Kamera schwarze Linie _ Wert"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains black line offset _ ?"
+msgstr "KI-Kamera Bild enthält schwarze Linie Versatz _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains number card _ ?"
+msgstr "KI-Kamera Bild enthält Nummernkarte _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains object _ ?"
+msgstr "KI-Kamera Bild enthält Objekt _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera object _ confidence"
+msgstr "KI-Kamera Objektsicherheit _"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains _ card?"
+msgstr "KI-Kamera Bild enthält Karte _ ?"
+
+#. Planet X AI Lens library block
+msgid "AI camera switch function to _"
+msgstr "KI-Kamera schalte Funktion auf _"
+
+#. Planet X AI Lens library block
+msgid "AI camera image contains traffic sign card _ ?"
+msgstr "KI-Kamera Bild enthält Verkehrschildkarte _ ?"
+
+#. Library name
+msgid "Planet X AI Lens Pro"
+msgstr "Planet X AI Lens Pro"
+
+#. Library name
+msgid "Planet X Display"
+msgstr "Planet X Bildschirm"
+
+#. Library name
+msgid "Planet X Execute"
+msgstr "Planet X Ausführung"
+
+#. Library name
+msgid "Planet X Input"
+msgstr "Planet X Eingabe"
+
+#. Library name
+msgid "Planet X Wireless"
+msgstr "Planet X WiFi"
+
+#. Library name
+msgid "Planet X Support"
+msgstr "Planet X Support"
+
+#. Library folder
+msgid "folder;Nezha"
+msgstr "Nezha"
+
+#. Library folder
+msgid "folder;Planet X"
+msgstr "Planet X"
+
+#. PU Robot library name
+msgid "PU Robot"
+msgstr "PU Robot"
+
+#. PU Robot menu option
+msgid "pu;left eye"
+msgstr "links"
+
+#. PU Robot menu option
+msgid "pu;right eye"
+msgstr "rechts"
+
+#. PU Robot menu option
+msgid "pu;both eyes"
+msgstr "beide"
+
+#. PU Robot menu option
+msgid "pu;joystick button"
+msgstr "Joystick-Taste"
+
+#. PU Robot menu option
+msgid "B1"
+msgstr "B1"
+
+#. PU Robot menu option
+msgid "B2"
+msgstr "B2"
+
+#. PU Robot menu option
+msgid "B3"
+msgstr "B3"
+
+#. PU Robot menu option
+msgid "B4"
+msgstr "B4"
+
+#. PU Robot menu option
+msgid "A"
+msgstr "A"
+
+#. PU Robot menu option
+msgid "pu;touch"
+msgstr "Berührung"
+
+#. PU Robot menu option
+msgid "cm"
+msgstr "cm"
+
+#. PU Robot menu option
+msgid "inch"
+msgstr "inch"
+
+#. PU Robot menu option
+msgid "pu;all"
+msgstr "alle"
+
+#. PU Robot menu option
+msgid "pu;left foot"
+msgstr "linker Fuß"
+
+#. PU Robot menu option
+msgid "pu;left leg"
+msgstr "linkes Bein"
+
+#. PU Robot menu option
+msgid "pu;right foot"
+msgstr "rechter Fuß"
+
+#. PU Robot menu option
+msgid "pu;right leg"
+msgstr "rechtes Bein"
+
+#. PU Robot menu option
+msgid "pu;head yaw"
+msgstr "Kopfdrehung"
+
+#. PU Robot menu option
+msgid "pu;head pitch"
+msgstr "Kopfneigung"
+
+#. PU Robot menu option
+msgid "pu;forward"
+msgstr "vorwärts"
+
+#. PU Robot menu option
+msgid "pu;backward"
+msgstr "rückwärts"
+
+#. PU Robot menu option
+msgid "pu;side left"
+msgstr "seitwärts links"
+
+#. PU Robot menu option
+msgid "pu;side right"
+msgstr "seitwärts rechts"
+
+#. PU Robot menu option
+msgid "pu;turn left"
+msgstr "drehe links"
+
+#. PU Robot menu option
+msgid "pu;turn right"
+msgstr "drehe rechts"
+
+#. PU Robot menu option
+msgid "pu;greet"
+msgstr "Grüßen"
+
+#. PU Robot menu option
+msgid "pu;rest"
+msgstr "Ausruhen"
+
+#. PU Robot menu option
+msgid "pu;explore"
+msgstr "Erkunden"
+
+#. PU Robot menu option
+msgid "pu;jump"
+msgstr "Springen"
+
+#. PU Robot menu option
+msgid "pu;kick"
+msgstr "Treten"
+
+#. PU Robot menu option
+msgid "pu;dance"
+msgstr "Tanzen"
+
+#. PU Robot library block
+msgid "PU robot initialize"
+msgstr "PU Robot initialisiere"
+
+#. PU Robot library block
+msgid "PU robot radio group _"
+msgstr "PU Robot Radiogruppe _"
+
+#. PU Robot library block
+msgid "PU robot action _"
+msgstr "PU Robot Aktion _"
+
+#. PU Robot library block
+msgid "PU robot move _"
+msgstr "PU Robot bewege _"
+
+#. PU Robot library block
+msgid "for _ steps speed _ (1-10)"
+msgstr "Schritte _ Tempo _ (1-10)"
+
+#. PU Robot library block
+msgid "PU robot stop"
+msgstr "PU Robot stoppe"
+
+#. PU Robot library block
+msgid "in neutral pose _"
+msgstr "in neutraler Haltung _"
+
+#. PU Robot library block
+msgid "PU robot set _ servo to _ degrees"
+msgstr "PU Robot setze Servo _ auf Winkel _ °"
+
+#. PU Robot library block
+msgid "PU robot eyes left _ right _"
+msgstr "PU Robot Auge links _ Auge rechts _"
+
+#. PU Robot library block
+msgid "PU robot set _ brightness _ (0-100)%"
+msgstr "PU Robot setze Auge _ Helligkeit _ % (0-100)"
+
+#. PU Robot library block
+msgid "PU robot ambience light _ color _"
+msgstr "PU Robot setze Effektlicht _ Farbe _"
+
+#. PU Robot library block
+msgid "PU robot clear ambience lights"
+msgstr "PU Robot lösche alle Effektlichter"
+
+#. PU Robot library block
+msgid "PU robot distance in _"
+msgstr "PU Robot Entfernung in _"
+
+#. PU Robot library block
+msgid "PU robot body roll (degrees)"
+msgstr "PU Robot Körperdrehung"
+
+#. PU Robot library block
+msgid "PU robot body pitch (degrees)"
+msgstr "PU Robot Körperneigung"
+
+#. PU Robot library block
+msgid "PU robot controller joystick _ (-100 to 100)"
+msgstr "PU Robot-Controller Joystick _ (-100 bis 100)"
+
+#. PU Robot library block
+msgid "PU robot controller acceleration _"
+msgstr "PU Robot-Controller Beschleunigung _"
+
+#. PU Robot library block
+msgid "PU robot _ received?"
+msgstr "PU Robot _ empfangen?"
+
+#. PU Robot library block
+msgid "PU robot move to pose _ speed _ (1-10)"
+msgstr "PU Robot bewege zur Haltung _ Tempo _ (1-10)"
+
+#. PU Robot library block
+msgid "PU robot trim left foot _ left leg _ right foot _ right leg _ head yaw _ head pitch _"
+msgstr ""
+"PU Robot setze linken Fuß _ linkes Bein _ rechten Fuß _ rechtes Bein _ "
+"Kopfdrehung _ Kopfneigung _"
+
+#. PU Robot library block
+msgid "PU robot calibration pose"
+msgstr "PU Robot Grundhaltung"
+
+#. PU Controller library name
+msgid "PU Controller"
+msgstr "PU Controller"
+
+#. PU Controller library block
+msgid "PU controller radio group _"
+msgstr "PU Controller Radiogruppe _"
+
+#. PU Controller library block
+msgid "PU controller automatic send _"
+msgstr "PU Controller automatisch senden _"
+
+#. PU Controller library block
+msgid "PU controller get pressed button"
+msgstr "PU Controller lies gedrückte Taste"
+
+#. PU Controller library block
+msgid "return index _"
+msgstr "als Index _"
+
+#. PU Controller library block
+msgid "PU controller joystick _ (-100 to 100)"
+msgstr "PU Controller Joystick _ (-100 bis 100)"
+
+#. PU Controller library block
+msgid "PU controller _ pressed?"
+msgstr "PU Controller _ gedrückt?"
+
+#. PU Controller library block
+msgid "PU controller acceleration _"
+msgstr "PU Controller Beschleunigung _"
+
+#. PU Controller library block
+msgid "PU controller send joystick _"
+msgstr "PU Controller sende Joystick _"
+
+#. PU Controller library block
+msgid "PU controller send acceleration _"
+msgstr "PU Controller sende Beschleunigung _"
+
+#. PU Controller library block
+msgid "PU controller send button _"
+msgstr "PU Controller sende Taste _"
+
+#. PU Controller library block
+msgid "PU controller send name _ value _"
+msgstr "PU Controller sende Name _ Wert _"
+
+#. PU Controller library default value (puControllerSendValue)
+msgid "name"
+msgstr "Name"
+
+#. In MicroBlocks IDE project save
+msgid "Untitled"
+msgstr "Unbenannt"
+
+#. In MicroBlocks IDE project open
+msgid "Open from URL"
+msgstr "Öffnen von URL"
+
+#. In MicroBlocks IDE project open
+msgid "URL?"
+msgstr "URL?"
+
+#. MicroBlocks IDE error message.
+msgid "Installing firmware on this board needs WebUSB, which only Chrome and Edge support. You can still program the board from this browser once it has MicroBlocks firmware."
+msgstr ""
+"Für die Installation der Firmware auf diesem Board wird WebUSB benötigt, das "
+"nur von Chrome und Edge unterstützt wird. Sobald die MicroBlocks-Firmware "
+"installiert ist, kann das Board jedoch weiterhin über diesen Browser "
+"programmiert werden."
+
+#. MicroBlocks IDE error message.
+msgid "Could not open serial port"
+msgstr "Serielle Schnittstelle konnte nicht geöffnet werden"
+
+#. MicroBlocks IDE error message.
+msgid "Close any other program or browser tab using the board, then try again."
+msgstr ""
+"Schließen Sie alle anderen Programme oder Browser-Tabs, die Sie über das "
+"Menü verwenden, und versuchen Sie es dann erneut."
+
+#. Confirmation window
+msgid "Restore unsaved work?"
+msgstr "Nicht gespeicherte Arbeit wiederherstellen?"
+
+#. Scripting area right-click context menu
+msgid "paste all scripts from clipboard"
+msgstr "füge alle Skripte aus der Zwischenablage ein"
+
+#. Block selection right-click context menu
+msgid "copy selection"
+msgstr "kopiere Auswahl"
+
+#. Block selection right-click context menu
+msgid "run selected"
+msgstr "führe Auswahl aus"
+
+#. Block selection right-click context menu
+msgid "stop selected"
+msgstr "stoppe Auswahl"
+
+#. Block selection right-click context menu
+msgid "toggle selected"
+msgstr "schalte Auswahl um"
+
+#. IDE confirmation message; opening serial port for firmware update
+msgid "Open port?"
+msgstr "Port öffnen?"
+
+#. Load Library window shortcut option
+msgid "Libraries"
+msgstr "Bibliotheken"
+
+#. Load project window title
+msgid "Load Project"
+msgstr "Lade Projekt"
+
+#. MicroBlocks IDE information
+msgid "MicroBlocks hit an error, so the last thing it was doing may not have finished. Your project is still open: check that it looks right before you save it."
+msgstr ""
+"Bei MicroBlocks ist ein Fehler aufgetreten und der zuletzt ausgeführte "
+"Vorgang wurde möglicherweise nicht abgeschlossen. Dein Projekt ist noch "
+"geöffnet: Überprüfe es, bevor du es speicherst."
+
+#. MicroBlocks IDE information
+msgid "Installing firmware on this board is not supported yet in this version of MicroBlocks"
+msgstr ""
+"Die Installation von Firmware auf diesem Board wird in dieser Version von "
+"MicroBlocks noch nicht unterstützt."
+
+#. MicroBlocks IDE information. Firmware install
+msgid "When the NeoPixels turn off"
+msgstr "Wenn die NeoPixels sich ausschalten"
+
+#. MicroBlocks IDE information
+msgid "reconnect to the board by clicking the \"Connect\" button."
+msgstr ""
+"Verbinde MicroBlocks neu mit dem Board. Klicke dafür auf die Taste "
+"\"Verbinden\"."
+
+#. MicroBlocks IDE error message.
+msgid "Program is too large to store on board."
+msgstr "Das Programm ist zu groß, um es auf dem Board zu speichern."
+
+#. MicroBlocks IDE error message.
+msgid "This browser does not support WebBluetooth."
+msgstr "Dieser Browser unterstützt kein WebBluetooth."
+
+#. MicroBlocks IDE information
+msgid "Blocks and functions of %1 that this library does not define:"
+msgstr "Blöcke und Funktionen von %1, die diese Bibliothek nicht definiert:"
+
+#. MicroBlocks IDE information
+msgid "Blocks and functions of %1 that differ in this library:"
+msgstr ""
+"Blöcke und Funktionen von %1, die sich in dieser Bibliothek unterscheiden:"
+
+#. MicroBlocks IDE error message.
+msgid "Could not read: "
+msgstr "Konnte nicht lesen: "
+
+#. MicroBlocks IDE error message.
+msgid "No library found in: "
+msgstr "Keine Bibliothek gefunden in: "
+
+#. MicroBlocks IDE information. Firmware install
+msgid "Press the reset button on the board twice before proceeding."
+msgstr "Drücke zweimal die Reset-Taste auf dem Board, bevor du weitermachst."
+
+#. MicroBlocks IDE information. Firmware install
+msgid "Press the reset button on the board twice before proceeding. The NeoPixels should turn green."
+msgstr ""
+"Drücke zweimal die Reset-Taste auf dem Board, bevor du weitermachst. Die "
+"NeoPixel sollten grün werden."
+
+#. MicroBlocks IDE error message.. Firmware install
+msgid "Could not find the firmware file %1."
+msgstr "Die Firmware-Datei %1 konnte nicht gefunden werden."
+
+#. MicroBlocks IDE error message.. Firmware install
+msgid "Could not find firmware files at"
+msgstr "Die Firmware-Dateien konnten nicht gefunden werden unter"
+
+#. MicroBlocks IDE information. Firmware install
+msgid "The firmware file will be saved to your downloads folder."
+msgstr "Die Firmware-Datei wird in deinem Download-Verzeichnis gespeichert."
+
+#. MicroBlocks IDE information. End erasing flash
+msgid "Done"
+msgstr "Fertig"
+
+#. MicroBlocks IDE information. Module update
+msgid "%1 replaces %2"
+msgstr "%1 ersetzt %2"
+
+#. Library name
+msgid "Distance (HC-SR04)"
+msgstr "Entfernung (HC-SR04)"
+
+#. Library name
+msgid "Sound Primitives"
+msgstr "Sound Primitives"
+
+#. New library window title
+msgid "Library name?"
+msgstr "Name der Bibliothek?"
+
+#. Load library from URL window title
+msgid "Library URL?"
+msgstr "URL der Biblothek?"
+
+#. Block variable rename window title
+msgid "Variable Name?"
+msgstr "Variablenname?"
+
+#. MicroBlocks IDE message
+msgid "Erasing Flash..."
+msgstr "Lösche Flash …"
+
+msgid "Input name"
+msgstr "Eingabename"
+
+#. MicroBlocks IDE information message
+msgid "Error"
+msgstr "Fehler"
+
+#. Defined in filebrowser.js as a label. Appears in Load Project and Load Library windows
+msgid "Shortcuts"
+msgstr "Kurzbefehle"
+
+#. Defined in libraryinfo.js as a label
+msgid "None"
+msgstr "Keine"
+
+#. Button in Load Library window
+msgid "New Library"
+msgstr "Neue Bibliothek"
+
+#. MicroBlocks IDE. Script right-click context menu
+msgid "Show call tree"
+msgstr "Zeige Aufrufbaum"
+
+#. MicroBlocks IDE. Script right-click context menu
+msgid "show call tree"
+msgstr "zeige Aufrufbaum"
+
+#. Load library window title
+msgid "Load Library"
+msgstr "lade Bibliothek"
+
+#. 5x5 LED Display library block
+msgid "display number (0-99) _"
+msgstr "zeige Nummer (0-99) _"
+
+#. MicroBlocks IDE 'find uses of this block' message.
+msgid "This block is not being used in this project"
+msgstr "Dieser Block wird nicht in diesem Projekt verwendet"
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr "Standort"
+
+#. Open project window title.
+msgid "Open Project"
+msgstr "öffne Projekt"
+
+#. In Library Information window
+msgid "Library Name"
+msgstr "Name der Bibliothek"
+
+#. In Library Information window
+msgid "Description"
+msgstr "Beschreibung"
+
+#. In Library Information window
+msgid "Author"
+msgstr "Autor/in"
+
+#. In Library Information window
+msgid "Version"
+msgstr "Version"
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr "Abhängigkeiten"
+
+#. In Library Information window
+msgid "Category"
+msgstr "Kategorie"
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr "hinzufügen"
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr "entfernen"

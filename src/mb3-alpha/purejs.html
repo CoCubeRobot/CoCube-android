@@ -64,7 +64,7 @@
 
 		<!-- Force HTTPS. Otherwise WebSerial can't be accessed. -->
 		<script>
-			if (location.protocol === 'http:' && !['localhost','127.0.0.1'].includes(location.hostname)) { location.protocol = 'https:'; }
+			if (location.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) { location.protocol = 'https:'; }
 		</script>
 
 		<!-- FileUploader -->
@@ -203,6 +203,7 @@
 					requestAnimationFrame(loop);
 					if (timestamp - lastStep >= 250) { // four times a second, as GP steps its scripter
 						lastStep = timestamp;
+						MB_editor.updateStopping();
 						MB_editor.step();
 					}
 					if (timestamp - lastTime < 1000 / FPS) {
@@ -225,14 +226,16 @@
 					// Started first, so the IDE keeps running while a link's project asks a question.
 					requestAnimationFrame(loop);
 					// Before a link's project, so the work a crash left behind is offered first.
-					if (MB_editor.autosave) await MB_editor.autosave.start();
+					// Restored work stands in for the link, which may be a different project.
+					const restored = MB_editor.autosave && (await MB_editor.autosave.start());
 					try {
 						// A link the page was opened with.
-						await MB_editor.importFromURL(location.href);
-						await initializeCoCubeMB3();
+						if (!restored) await MB_editor.importFromURL(location.href);
 					} catch (error) {
 						// The IDE still runs: a link nobody can open is not a dead page.
 						console.error('Could not open this link:', error);
+					} finally {
+						await initializeCoCubeMB3();
 					}
 				}, 500);
 			};

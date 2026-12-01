@@ -17,7 +17,7 @@ for(const [image,count]of [[frame,90],[blank,45],[frame,90]])for(let i=0;i<count
   const page=await browser.newPage({viewport:{width:1280,height:800},hasTouch:true,locale:'en'}),errors=[],unknown=[];
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(/Skipping unknown op|Unknown variable|uncaught|Aborted\(/i.test(m.text()))unknown.push(m.text());});
   await page.addInitScript(()=>{
-   localStorage.setItem('user-prefs',JSON.stringify({locale:'en'}));window.qaSamples=[];window.qaTaskEvents=[];window.qaReturned=[];
+   localStorage.setItem('user-prefs',JSON.stringify({locale:'en'}));window.qaSamples=[];window.qaTaskEvents=[];window.qaReturned=[];window.qaSends=[];
    const readable=new ReadableStream({start(controller){window.qaSerialRead=controller;}});
    const writable=new WritableStream({write(bytes){window.qaVM.contentWindow.postMessage(new Uint8Array(bytes),'*');}});
    const port={readable,writable,open:async()=>{},close:async()=>{},setSignals:async()=>{},getInfo:()=>({usbVendorId:0x1234})};
@@ -36,10 +36,11 @@ for(const [image,count]of [[frame,90],[blank,45],[frame,90]])for(let i=0;i<count
   await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);window.qaConnected=true;};return MB_connection.connect('serial');});
   await page.waitForFunction(()=>window.qaConnected,null,{timeout:60000});
   console.log('Real WASM VM version',await page.evaluate(()=>MB_connection.vmVersion));
-  const firmwareNotice=page.locator('gp-window.inform, floating-window.inform, .inform').filter({hasText:'Firmware version'});
-  if(await firmwareNotice.count())await firmwareNotice.getByRole('button',{name:'Ok',exact:true}).tap();
+  const firmwareNotice=page.locator('win-:is(.inform,.--inform)').filter({hasText:'Firmware version'});
+  if(await firmwareNotice.count())await firmwareNotice.getByRole('button',{name:/^ok$/i}).tap();
   await page.evaluate(()=>{
-   const handle=MB_connection.handleMessage;MB_connection.handleMessage=function(msg){if([17,19].includes(msg[1]))qaTaskEvents.push({op:msg[1],chunk:msg[2],error:msg[1]===19?this.errorString(msg[5]):null});if(msg[1]===18)qaReturned.push({chunk:msg[2],value:this.returnedValue(msg)});return handle.call(this,msg);};
+   const send=MB_connection.sendMsg;MB_connection.sendMsg=function(...args){if(['stopAllMsg','stopChunkMsg','startChunkMsg','deleteChunkMsg','storeChunkMsg'].includes(args[0]))qaSends.push({op:args[0],id:args[1],time:Date.now()});return send.apply(this,args)};
+   const handle=MB_connection.handleMessage;MB_connection.handleMessage=function(msg){if([17,19].includes(msg[1]))qaTaskEvents.push({op:msg[1],chunk:msg[2],error:msg[1]===19?this.errorString(msg[5]):null,time:Date.now()});if(msg[1]===18)qaReturned.push({chunk:msg[2],value:this.returnedValue(msg)});return handle.call(this,msg);};
    const vision=CoCubeLearning.vision,result=vision.onResult;vision.onResult=function(s){qaSamples.push({hand:!!s?.hand,gesture:s?.gestureID,time:Date.now()});return result.call(this,s);};
    CoCubeLearning.panel.show('ai');
   });
@@ -57,7 +58,10 @@ for(const [image,count]of [[frame,90],[blank,45],[frame,90]])for(let i=0;i<count
   assert(await page.evaluate(()=>qaSamples.length>60),'Continuous browser camera frames');
   assert(await page.evaluate(()=>{let seen=false,lost=false;return qaSamples.some(s=>{if(s.hand){if(lost)return true;seen=true;}else if(seen)lost=true;return false;});}),'Hand disappearance and return must recover');
   const helper=await page.evaluate(()=>CoCubeLearning.bridge.services.get('ai').id);
-  assert.equal(await page.evaluate(id=>qaTaskEvents.filter(e=>e.chunk===id).length,helper),0,'Real VM watchdog must remain alive while heartbeats arrive');
+  console.log('Watchdog evidence',await page.evaluate(id=>({id,events:qaTaskEvents.filter(e=>e.chunk===id),sends:qaSends,firstSample:qaSamples[0]?.time,samples:qaSamples.length,maxFrameGap:Math.max(0,...qaSamples.slice(1).map((s,i)=>s.time-qaSamples[i].time))}),helper));
+  // Uploading a reused chunk emits taskDone before the first start in upstream.
+  // Only an end after the actual start is an unexpected watchdog termination.
+  assert.equal(await page.evaluate(id=>{const start=qaSends.find(e=>e.op==='startChunkMsg'&&e.id===id);return qaTaskEvents.filter(e=>e.chunk===id&&e.time>=start.time).length},helper),0,'Real VM watchdog must remain alive after starting while heartbeats arrive');
   await page.waitForFunction(()=>CoCubeLearning.vision.snapshot?.gestureID===3);
   for(const [selector,expected]of [['CoCube AI available',true],['CoCube AI hand detected',true],['CoCube AI gesture','Thumb up']]){
    const id=await page.evaluate(async selector=>{
@@ -71,8 +75,8 @@ for(const [image,count]of [[frame,90],[blank,45],[frame,90]])for(let i=0;i<count
    console.log('VM reporter',selector,expected);
   }
   // End the actual running helper on the VM. This must not end the camera.
-  await page.evaluate(id=>MB_editor.codeManager.stopRunningChunk(id),helper);
-  await page.waitForFunction(id=>qaTaskEvents.some(e=>e.chunk===id),helper);
+  const stopTime=await page.evaluate(id=>{const time=Date.now();MB_editor.codeManager.stopRunningChunk(id);return time},helper);
+  await page.waitForFunction(({id,time})=>qaTaskEvents.some(e=>e.chunk===id&&e.time>=time),{id:helper,time:stopTime});
   assert.equal(await page.evaluate(()=>CoCubeLearning.vision.phase),'running');
   const returnsBefore=await page.evaluate(()=>{const count=qaReturned.length;MB_editor.codeManager.runChunk(qaAvailableID);return count;});
   await page.waitForFunction(count=>qaReturned.length>count,returnsBefore);

@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 
 import { base64ToArrayBuffer } from '../src/capacitorFilePicker.js';
 import { CapacitorCoCubeSerial } from '../src/cocubeSerial.js';
@@ -62,32 +63,32 @@ test('sync copies generated assets without replacing gpSupport.js', async () => 
     }
 });
 
-test('checked-in WASM assets match the current smallvm build', async () => {
+const runtimeBaseline = JSON.parse(await readFile(new URL('./fixtures/mb3-runtime-baseline.json', import.meta.url), 'utf8'));
+const hash = data => createHash('sha256').update(data).digest('hex');
+
+test('checked-in WASM assets match the frozen experiment runtime', async () => {
     for (const fileName of wasmFiles) {
-        const source = await readFile(resolve(defaultSourceWebapp, fileName));
         const target = await readFile(resolve(defaultTargetDirectory, fileName));
-        assert.deepEqual(target, source, `outdated asset: ${fileName}`);
+        assert.equal(hash(target), runtimeBaseline.files[fileName], `experiment runtime changed: ${fileName}`);
     }
 });
 
-test('checked-in boardie assets match the current smallvm build', async () => {
-    const sourceBoardie = resolve(defaultSourceWebapp, 'boardie');
+test('checked-in Boardie assets match the frozen experiment runtime', async () => {
     const targetBoardie = resolve(defaultTargetDirectory, 'boardie');
-    const sourceFiles = await relativeFiles(sourceBoardie);
+    const sourceFiles = Object.keys(runtimeBaseline.files).filter(name => name.startsWith('boardie/')).map(name => name.slice(8)).sort();
 
     assert.deepEqual(await relativeFiles(targetBoardie), sourceFiles);
     for (const fileName of sourceFiles) {
         assert.deepEqual(
-            await readFile(resolve(targetBoardie, fileName)),
-            await readFile(resolve(sourceBoardie, fileName)),
-            `outdated boardie asset: ${fileName}`
+            hash(await readFile(resolve(targetBoardie, fileName))),
+            runtimeBaseline.files['boardie/' + fileName],
+            `experiment Boardie changed: ${fileName}`
         );
     }
 });
 
-test('Boardie WASM reports the current VM version', async () => {
-    const versionHeader = await readFile(resolve(defaultSourceWebapp, '../../vm/version.h'), 'utf8');
-    const version = versionHeader.match(/VM_VERSION\s+"([^"]+)"/)?.[1];
+test('Boardie WASM reports the frozen experiment VM version', async () => {
+    const version = runtimeBaseline.boardieVersion;
     const boardieWasm = await readFile(resolve(defaultTargetDirectory, 'boardie/run_boardie.wasm'));
 
     assert.ok(version, 'VM version is missing from vm/version.h');

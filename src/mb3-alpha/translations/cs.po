@@ -3,8 +3,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: interest@microblocks.fun\n"
 "POT-Creation-Date: 2024-10-30 06:26+0200\n"
-"PO-Revision-Date: 2026-10-20 02:13+0000\n"
-"Last-Translator: Sam McHardy <sammchardy@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-11-22 20:51+0000\n"
+"Last-Translator: Miroslav Klimoš <user-"
+"97124@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Czech <https://hosted.weblate.org/projects/microblocks/ide/"
 "cs/>\n"
 "Language: cs\n"
@@ -12,7 +13,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 #. "Output" blocks category label
 msgid "cat;Output"
@@ -656,7 +657,7 @@ msgstr "odešli rádiem text _"
 
 #. Example string for blocks that send a message via some communication channel.
 msgid "Hello!"
-msgstr "AHOJ!"
+msgstr "Ahoj!"
 
 #. Primitive block. Mostly hidden from end users.
 msgid "radio send pair _ = _"
@@ -908,7 +909,7 @@ msgstr "nastav práh kapacitního senzoru na _"
 
 #. BirdBrain Technologies Hummingbird kit library label
 msgid "Hummingbird LED _ _ %"
-msgstr ""
+msgstr "Hummingbird LED _ _ %"
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "Hummingbird Tri-LED _ R _ % G _ % B _ %"
@@ -916,19 +917,19 @@ msgstr ""
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "Hummingbird Position Servo _ _ °"
-msgstr ""
+msgstr "Hummingbird Servo _ úhel _ °"
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "Hummingbird Rotation Servo _ _ %"
-msgstr ""
+msgstr "Hummingbird Servo _ rychlost _ %"
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "Hummingbird _ _"
-msgstr ""
+msgstr "Hummingbird _ _"
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "Hummingbird Battery (mV)"
-msgstr ""
+msgstr "Hummingbird Baterie (mV)"
 
 #. BirdBrain Technologies Hummingbird kit library block
 msgid "humm;Light"
@@ -952,55 +953,55 @@ msgstr "Jiné"
 
 #. BirdBrain Technologies Finch library label
 msgid "Finch Beak Red _ Green _ Blue _"
-msgstr ""
+msgstr "Finch Zobák Červená _ Zelená _ Modrá _"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Tail _ Red _ Green _ Blue _"
-msgstr ""
+msgstr "Finch Ocas Červená _ Zelená _ Modrá _"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Move _ _ cm at _ %"
-msgstr ""
+msgstr "Finch posun _ o _ cm rychlostí _ %"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Turn _ _ ° at _ %"
-msgstr ""
+msgstr "Finch otoč_ o _ ° rychlostí _ %"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Wheels L _ % R _ %"
-msgstr ""
+msgstr "Finch kola Levé _ % Pravé _ %"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Stop"
-msgstr ""
+msgstr "Finch zastav"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Distance (cm)"
-msgstr ""
+msgstr "Finch vzdálenost (cm)"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch _ Light"
-msgstr ""
+msgstr "Finch _ světlo"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch _ Line"
-msgstr ""
+msgstr "Finch _ čára"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Reset Encoders"
-msgstr ""
+msgstr "Finch reset enkodérů"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch _ Encoder"
-msgstr ""
+msgstr "Finc _ enkodér"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Accelerometer _"
-msgstr ""
+msgstr "Finch akcelerometr _"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "Finch Battery"
-msgstr ""
+msgstr "Finch baterie"
 
 #. BirdBrain Technologies Finch Robot library block
 msgid "All"
@@ -1080,7 +1081,7 @@ msgstr "přijmi IR kód ze zařízení _"
 
 #. Infrared Remote library block
 msgid "test IR"
-msgstr "test IR"
+msgstr "testování IR"
 
 #. Infrared Remote library block
 msgid "attach IR receiver to pin _"
@@ -1365,11 +1366,11 @@ msgstr "Servo"
 
 #. Servo motor library block
 msgid "set servo _ to _ degrees (-90 to 90)"
-msgstr "nastav servo _ na úhel _ (-90 až 90)"
+msgstr "nastav servo _ na úhel _ ° (-90 až 90)"
 
 #. Servo motor library block
 msgid "set servo _ to speed _ (-100 to 100)"
-msgstr "nastav servo _ na rychlost _ (-100 až 100)"
+msgstr "nastav servo _ na rychlost _ % (-100 až 100)"
 
 #. Servo motor library block
 msgid "stop servo _"
@@ -1571,19 +1572,19 @@ msgstr "nůžky"
 
 #. OLED Graphics library block
 msgid "initialize i2c _ address(hex) _ reset pin# _ flip _"
-msgstr "aktivuj OLED I2C _ adresa (hex) _ reset pin# _ otoč _"
+msgstr "aktivuj I2C _ adresa (hex) _ reset pin# _ otoč _"
 
 #. OLED Graphics library block
 msgid "initialize spi _ d/c pin# _ reset pin# _ flip _"
-msgstr "aktivuj OLED SPI _ adresa (hex) _ reset pin# _ otoč _"
+msgstr "aktivuj SPI _ adresa (hex) _ reset pin# _ otoč _"
 
 #. OLED Graphics library block
 msgid "write _ at x _ y _ inverse _"
-msgstr "OLED napiš _ na x _ y _ inverze _"
+msgstr "napiš _ na x _ y _ inverze _"
 
 #. OLED Graphics library block
 msgid "show display buffer"
-msgstr "OLED ukaž obraz z paměti displeje"
+msgstr "ukaž obraz z paměti displeje"
 
 #. OLED Graphics library block
 msgid "clear"
@@ -1591,31 +1592,31 @@ msgstr "vymaž OLED"
 
 #. OLED Graphics library block
 msgid "set contrast (1-4) _"
-msgstr "nastav kontrast OLED (1-4) _"
+msgstr "nastav kontrast (1-4) _"
 
 #. OLED Graphics library block
 msgid "draw circle at x _ y _ radius _ erase _"
-msgstr "OLED nakresli kružnici střed x _ y _ poloměr _ výmaz _"
+msgstr "nakresli kružnici střed x _ y _ poloměr _ výmaz _"
 
 #. OLED Graphics library block
 msgid "draw image _ at x _ y _"
-msgstr "OLED nakresli obrázek _ na x _ y _"
+msgstr "nakresli obrázek _ na x _ y _"
 
 #. OLED Graphics library block
 msgid "draw line from x _ y _ to x _ y _ erase _"
-msgstr "OLED nakresli přímku z bodu x _ y _ do x _ y _ výmaz _"
+msgstr "nakresli přímku z bodu x _ y _ do x _ y _ výmaz _"
 
 #. OLED Graphics library block
 msgid "draw rectangle x _ y _ w _ h _ erase _ rounding(3-15) _"
-msgstr "OLED nakresli obdélník x _ y _ š _ d _ výmaz _ zaoblení (3-15) _"
+msgstr "nakresli obdélník x _ y _ š _ d _ výmaz _ zaoblení (3-15) _"
 
 #. OLED Graphics library block
 msgid "fill rectangle x _ y _ w _ h _ erase _"
-msgstr "OLED vyplň obdélník x _ y _ š _ d _ výmaz _"
+msgstr "vyplň obdélník x _ y _ š _ d _ výmaz _"
 
 #. OLED Graphics library block
 msgid "_flip display top _"
-msgstr "_překlop OLED displej nahoře _"
+msgstr "_překlop displej nahoře _"
 
 #. OLED Graphics library block
 msgid "make image _"
@@ -1623,19 +1624,19 @@ msgstr "vytvoř obrázek _"
 
 #. OLED Graphics library block
 msgid "set pixel x _ y _ erase _"
-msgstr "OLED nastav bod x _ y _ výmaz _"
+msgstr "nastav bod x _ y _ výmaz _"
 
 #. OLED Graphics library block
 msgid "set video _"
-msgstr "OLED nastav video _"
+msgstr "nastav video _"
 
 #. OLED Graphics library block
 msgid "cursor location"
-msgstr "OLED pozice kurzoru"
+msgstr "pozice kurzoru"
 
 #. OLED Graphics library block
 msgid "defer display updates"
-msgstr "OLED odlož aktualizaci displeje"
+msgstr "odlož aktualizace displeje"
 
 #. TFT display library block
 msgid "clear TFT display"
@@ -1681,7 +1682,8 @@ msgstr "nakresli na TFT kružnicí se středem x _ y _ poloměr _ barva _"
 
 #. TFT Display library block
 msgid "draw triangle on TFT at x _ y _ , x _ y _ , x _ y _ color _"
-msgstr "nakresli na TFT trojúhelník s vrcholy x _ y _ , x _ y, x _ y _ barva _"
+msgstr ""
+"nakresli na TFT trojúhelník s vrcholy x _ y _ , x _ y _ , x _ y _ barva _"
 
 #. TFT Display library block
 msgid "filled _"
@@ -1940,7 +1942,7 @@ msgstr "zadrnkej notu _ oktáva _ po _ ms"
 
 #. Pluck library block
 msgid "pluck MIDI key _ for _ msecs"
-msgstr "zadrnkej MIDI klávesu _ oktáva _ po _ ms"
+msgstr "zadrnkej MIDI klávesu _ po _ ms"
 
 #. Pluck library block
 msgid "set pluck pin _"
@@ -2686,7 +2688,7 @@ msgstr "pole bajtů"
 
 #. File System library block
 msgid "file names"
-msgstr "jménAa souborů"
+msgstr "jména souborů"
 
 #. File System library block
 msgid "in directory _"
@@ -2803,7 +2805,7 @@ msgstr "WiFi připojení k AP _ heslo _"
 
 #. Example WiFi network name
 msgid "Network_Name"
-msgstr "Jméno sítě _"
+msgstr "Jméno_sítě"
 
 #. WiFi library block
 msgid "IP _ gateway _ subnet _"
@@ -2815,7 +2817,7 @@ msgstr "WiFi vytvoř hotspot _ heslo _"
 
 #. Example WiFi network password
 msgid "Network_Password"
-msgstr "Síťové heslo _"
+msgstr "Síťové_heslo"
 
 #. WiFi library block
 msgid "IP address"
@@ -3153,11 +3155,11 @@ msgstr "WT události JSON"
 
 #. Citilab Fantàstic Robot library block
 msgid "turn fantàstic _ degrees"
-msgstr ""
+msgstr "otoč fantàstic _ °"
 
 #. Citilab Fantàstic Robot library block
 msgid "move fantàstic _ mm"
-msgstr ""
+msgstr "posuň fantàstic _ cm"
 
 #. MiKe Robot library block
 msgid "MiKe front obstacle (cm)"
@@ -3249,7 +3251,7 @@ msgstr "SB nastav LED _ (1-4) na _"
 
 #. Shield:bit library block
 msgid "sb send audio to shield _"
-msgstr "SB _ pošli audio na ??? _"
+msgstr "SB pošli audio na ??? _"
 
 #. Shield:bit library block
 msgid "sb stop _"
@@ -3529,23 +3531,23 @@ msgstr "TdR přijmi IR kód"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina set _ led to _"
-msgstr ""
+msgstr "Imagina nastav LED _ na _"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina play _ octave _ for _ ms"
-msgstr ""
+msgstr "Imagina hraj _ oktáva _ po _ ms"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina temperature (°C)"
-msgstr ""
+msgstr "Imagina teplota (°C)"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina light"
-msgstr ""
+msgstr "Imagina světlo"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina distance (cm)"
-msgstr ""
+msgstr "Imagina vzdálenost (cm)"
 
 #. InnovaDidàctic Imagina shield library block
 msgid "Imagina button (D2) pressed?"
@@ -3905,213 +3907,216 @@ msgstr "Cutebot"
 
 #. Cutebot library block
 msgid "Cutebot set wheel left _ right _ (-100 to 100)"
-msgstr ""
+msgstr "Cutebot nastav rychlost kol levé _ pravé _ (-100 až 100)"
 
 #. Cutebot library block
 msgid "Cutebot stop wheels"
-msgstr ""
+msgstr "Cutebot zastav kola"
 
 #. Cutebot library block
 msgid "Cutebot set servo _ to _ degrees (-90 to 90)"
-msgstr ""
+msgstr "Cutebot nastav servo _ do úhlu _ (-90° až 90°)"
 
 #. Cutebot library block
 msgid "Cutebot set servo _ to speed _ (-100 to 100)"
-msgstr ""
+msgstr "Cutebot nastav servo _ na rychlost _ (-100 až 100)"
 
 #. Cutebot library block
 msgid "Cutebot set headlight _ to _"
-msgstr ""
+msgstr "Cutebot nastav přední světlo _ na _"
 
 #. Cutebot library block
 msgid "Cutebot set NeoPixel _ to _"
-msgstr ""
+msgstr "Cutebot nastav Neopixel _ na _"
 
 #. Cutebot library block
 msgid "Cutebot _ line sensor"
-msgstr ""
+msgstr "Cutebot senzor čáry _"
 
 #. Cutebot library block
 msgid "Cutebot sees line on left _ right _"
-msgstr ""
+msgstr "Cutebot čára vlevo _ vpravo _"
 
 #. Cutebot library block
 msgid "Cutebot distance (cm)"
-msgstr ""
+msgstr "Cutebot vzdálenost (cm)"
 
 #. Cutebot Pro library block dropdown option
 #. as in "left" light
 msgid "cutebotlight;left"
-msgstr ""
+msgstr "levé"
 
 #. Cutebot Pro library block dropdown option
 #. as in "right" light
 msgid "cutebotlight;right"
-msgstr ""
+msgstr "pravé"
 
 #. Cutebot Pro library block dropdown option
 #. as in "both" lights
 msgid "cutebotlight;both"
-msgstr ""
+msgstr "obě"
 
 #. Cutebot Pro library block dropdown option
 #. as in "left" side
 msgid "cutebotside;left"
-msgstr ""
+msgstr "vlevo"
 
 #. Cutebot Pro library block dropdown option
 #. as in "right" side
 msgid "cutebotside;right"
-msgstr ""
+msgstr "vpravo"
 
 #. Cutebot Pro library block dropdown option
 #. as in "left" wheel
 msgid "cutebotwheel;left"
-msgstr ""
+msgstr "levé"
 
 #. Cutebot Pro library block dropdown option
 #. as in "right" wheel
 msgid "cutebotwheel;right"
-msgstr ""
+msgstr "pravé"
 
 #. Cutebot Pro library block dropdown option
 #. as in "both" wheels
 msgid "cutebotwheel;both"
-msgstr ""
+msgstr "obě"
 
 #. Cutebot Pro library block dropdown option
 msgid "45 degrees"
-msgstr ""
+msgstr "45°"
 
 #. Cutebot Pro library block dropdown option
 msgid "90 degrees"
-msgstr ""
+msgstr "90°"
 
 #. Cutebot Pro library block dropdown option
 msgid "135 degrees"
-msgstr ""
+msgstr "135°"
 
 #. Cutebot Pro library block dropdown option
 msgid "180 degrees"
-msgstr ""
+msgstr "180°"
 
 #. Cutebot Pro library block dropdown option
 #. robot motion direction
 msgid "cutebot;forward"
-msgstr ""
+msgstr "dopředu"
 
 #. Cutebot Pro library block dropdown option
 #. robot motion direction
 msgid "cutebot;backward"
-msgstr ""
+msgstr "dozadu"
 
 #. Cutebot Pro library block dropdown option
 msgid "180 degree"
-msgstr ""
+msgstr "180°"
 
 #. Cutebot Pro library block dropdown option
 msgid "270 degree"
-msgstr ""
+msgstr "270°"
 
 #. Cutebot Pro library block dropdown option
 msgid "360 degree"
-msgstr ""
+msgstr "360°"
 
 #. Cutebot Pro library block dropdown option
 #. as in turn "left"
 msgid "cutebotturn;left"
-msgstr ""
+msgstr "doleva"
 
 #. Cutebot Pro library block dropdown option
 #. as in turn "right"
 msgid "cutebotturn;right"
-msgstr ""
+msgstr "doprava"
 
 #. Cutebot Pro library block dropdown option
 #. as in turn "left" on your axis
 msgid "cutebotturn;left-in-place"
-msgstr ""
+msgstr "doleva na místě"
 
 #. Cutebot Pro library block dropdown option
 #. as in turn "right" on your axis
 msgid "cutebotturn;right-in-place"
-msgstr ""
+msgstr "doprava na místě"
 
 #. Cutebot Pro library block
 msgid "CBPro set wheel speed left _ right _ (-60 to 60 cm/s)"
-msgstr ""
+msgstr "CBPro nastav rychlosti kol levé _ pravé _ (-60 až 60 cm/s)"
 
 #. Cutebot Pro library block
+#, fuzzy
 msgid "CBPro speed of _ wheel (cm/s)"
-msgstr ""
+msgstr "CBPro zjisti rychlost kola _ (cm/s)"
 
 #. Cutebot Pro library block
 msgid "CBPro stop wheel _"
-msgstr ""
+msgstr "CBPro zastav kolo _"
 
 #. Cutebot Pro library block
 msgid "CBPro stop all"
-msgstr ""
+msgstr "CBPro zastav vše"
 
 #. Cutebot Pro library block
 msgid "CBPro move _ (-255 to 255 cm)"
-msgstr ""
+msgstr "CBPro jeď _ cm (-255 až 255)"
 
 #. Cutebot Pro library block
 msgid "CBPro turn _ degrees"
-msgstr ""
+msgstr "CBPro otoč o _ °"
 
 #. Cutebot Pro library block
 msgid "CBPro set headlight _ to _"
-msgstr ""
+msgstr "CBPro nastav _ přední světlo na _"
 
 #. Cutebot Pro library block
 msgid "CBPro set NeoPixel _ to _"
-msgstr ""
+msgstr "CBPro nastav NeoPixel _ na _"
 
 #. Cutebot Pro library block
 msgid "CBPro distance (cm)"
-msgstr ""
+msgstr "CBPro vzdálenost (cm)"
 
 #. Cutebot Pro library block
 msgid "CBPro tracking state is (L - - R) _ _ _ _"
-msgstr ""
+msgstr "CBPro je stav senzorů čáry _ _ _ _ (L - - R)"
 
 #. Cutebot Pro library block
+#, fuzzy
 msgid "CBPro tracking state"
-msgstr ""
+msgstr "CBPro stav senzorů čáry"
 
 #. Cutebot Pro library block
+#, fuzzy
 msgid "CBPro tracking offset"
-msgstr ""
+msgstr "CBPro offset senzorů čáry"
 
 #. Cutebot Pro library block
 msgid "CBPro IR code received?"
-msgstr ""
+msgstr "CBPro přijat IR kód ?"
 
 #. Cutebot Pro library block
 msgid "CBPro IR code"
-msgstr ""
+msgstr "CBPro IR kód"
 
 #. Cutebot Pro library block
 msgid "CBPro set _ servo _ angle to _ deg"
-msgstr ""
+msgstr "CBPro nastav _ servo _ na úhel _ °"
 
 #. Cutebot Pro library block
 msgid "CBPro servo _ speed to _ (-100 to 100)"
-msgstr ""
+msgstr "CBPro nastav servo _ na rychlost _ % (-100 až 100)"
 
 #. Cutebot Pro library block
 msgid "CBPro set external motor power to _ (-100 to 100)"
-msgstr ""
+msgstr "CBPro nastav výkon externího motoru na _ % (-100-100)"
 
 #. Cutebot Pro library block
 msgid "CBPro stop external motor"
-msgstr ""
+msgstr "CBPro zastav externí motor"
 
 #. Cutebot Pro library block
 msgid "CBPro version"
-msgstr ""
+msgstr "CBPro verze"
 
 #. Wukong robot library label
 msgid "Wukong"
@@ -4599,15 +4604,15 @@ msgstr "pro tisk (200%)"
 
 #. Block selection right-click context menu
 msgid "duplicate selection"
-msgstr "duplikovat vybrané"
+msgstr "duplikovat výběr"
 
 #. Block selection right-click context menu
 msgid "drag selection"
-msgstr "přetáhnout vybrané"
+msgstr "přetáhnout výběr"
 
 #. Block selection right-click context menu
 msgid "delete selection"
-msgstr "smazat vybrané"
+msgstr "smazat výběr"
 
 #. Settings menu option
 msgid "about..."
@@ -4814,7 +4819,7 @@ msgstr "staženo"
 
 #. Graph window title
 msgid "Data Graph"
-msgstr "Graf Dat"
+msgstr "Grafické zobrazení dat"
 
 #. Graph button tooltip
 msgid "Graph"
@@ -5162,7 +5167,7 @@ msgstr "Připravuje se"
 
 #. String in file picker and library dialogs
 msgid "New library name?"
-msgstr "Jméno nové knihovny?"
+msgstr "Název nové knihovny?"
 
 #. Scripting area right-click context menu
 msgid "show all block definitions"
@@ -6076,7 +6081,6 @@ msgid "brightness _ %"
 msgstr "NeZha jas _ %"
 
 #. File System library block
-#, fuzzy
 msgid "skip _ bytes of file _"
 msgstr "přeskoč _ bajtů souboru _"
 
@@ -6125,7 +6129,6 @@ msgid "Nezha line sensor _ sees line on left _ right _"
 msgstr "Nezha senzor čáry _ vidí čáru vlevo _ vpravo _"
 
 #. File System library block
-#, fuzzy
 msgid "set read position _ of file _"
 msgstr "nastav pozici čtení _ souboru _"
 
@@ -6134,7 +6137,6 @@ msgid "allow WiFi while using BLE _"
 msgstr "povolit WiFi při používání BLE _"
 
 #. File System library block
-#, fuzzy
 msgid "read position of file _"
 msgstr "čti pozici souboru _"
 
@@ -6176,7 +6178,7 @@ msgstr "Calliope zastav servo _"
 
 #. Calliope Servoboard library block
 msgid "Calliope set continous servo _ to speed _ (-100~100)"
-msgstr "Calliope nastav kontinuální servo _ rychlost _ (-100~100)"
+msgstr "Calliope nastav kontinuální servo _ rychlost _ % (-100~100)"
 
 #. Calliope Servoboard library block
 msgid "Calliope stop all motors and servos"
@@ -6188,7 +6190,7 @@ msgstr "Calliope nastav _ servo _ do úhlu _ °"
 
 #. Calliope Servoboard library block
 msgid "Calliope set motor _ to speed _ (-100~100)"
-msgstr "Calliope nastav motor _ rychlost _ (-100 - 100)"
+msgstr "Calliope nastav motor _ rychlost _ % (-100 - 100)"
 
 #. Calliope Servoboard library block
 msgid "Calliope stop motor _"
@@ -6612,7 +6614,7 @@ msgstr "CB nadmořská výška (m)"
 
 #. Coding Box library block
 msgid "cb speaker beep for _ millisecs"
-msgstr "_CB pípnutí po dobu _ ms"
+msgstr "CB pípnutí po dobu _ ms"
 
 #. Coding Box library block
 msgid "cb clear rainbow colors"
@@ -6798,7 +6800,7 @@ msgstr "sluč bitmapu _ na _ , _"
 
 #. 8 Bit Graphics Library block
 msgid "bitmap _ mirrored across _ axis"
-msgstr "zrcadli bitmapu _ podle osy _"
+msgstr "překlop bitmapu _ podle osy _"
 
 #. Graph context menu option
 msgid "decrease range"
@@ -6955,7 +6957,7 @@ msgstr "barevná skvrna"
 
 #. Calliope MotionKit library block
 msgid "mk2;bright"
-msgstr "jas"
+msgstr "jasný"
 
 #. Calliope MotionKit library block
 msgid "mk2;dark"
@@ -6999,7 +7001,7 @@ msgstr "MotionKit zhasni NeoPixely"
 
 #. Calliope MotionKit library block
 msgid "MotionKit set motor _ _ speed _ (0~100)"
-msgstr "MotionKit nastav motor _ _ rychlost _ (0-100)"
+msgstr "MotionKit nastav motor _ _ rychlost _ % (0-100)"
 
 #. Calliope MotionKit library block
 msgid "MotionKit stop motor _"
@@ -7027,11 +7029,11 @@ msgstr "MotionKit nastav servo _ do úhlu _ (0-180)"
 
 #. Calliope MotionKit library block
 msgid "MotionKit set _ servo _ to _ degrees"
-msgstr "MotionKit nastav servo _ do úhlu _"
+msgstr "MotionKit nastav _ servo _ do úhlu _"
 
 #. Calliope MotionKit library block
 msgid "MotionKit rotate servo _ _ speed _ (0~100)"
-msgstr "MotionKit roztoč servo _ rychlostí _ (0-100)"
+msgstr "MotionKit roztoč servo _ _ rychlostí _ % (0-100)"
 
 #. LCD Display library block
 msgid "draw char _ on LCD line _ column _"
@@ -7269,7 +7271,7 @@ msgstr "nakresli bod x _ y _ bílá _"
 
 #. Tiny OLED library block
 msgid "draw rect x _ y _ w _ h _ fill _ white _"
-msgstr "nakresli obdélník x _ y _ š _ v _ bílá _"
+msgstr "nakresli obdélník x _ y _ š _ v _ výplň _ bílá _"
 
 #. Tiny OLED library block
 msgid "draw string _ x _ y _ white _"
@@ -7305,7 +7307,7 @@ msgstr "Maqueen"
 
 #. Maqueen Car Kit library block
 msgid "Maqueen motor _ dir _ speed(0-255) _"
-msgstr "Maqueen motor _ směr _ rychlost (0-255)"
+msgstr "Maqueen motor _ směr _ rychlost (0-255) _"
 
 #. Maqueen Car Kit library block
 msgid "Maqueen stop motors _"
@@ -7342,3 +7344,480 @@ msgstr "vpřed"
 #. Maqueen Car Kit library choice
 msgid "bwd"
 msgstr "vzad"
+
+#. Block in Comm category
+msgid "rx pin _ tx pin _"
+msgstr "rx pin _ tx pin _"
+
+#. Block in Comm category
+msgid "stop _"
+msgstr "stop _"
+
+#. Block in Comm category
+msgid "bit order _"
+msgstr "pořadí bitů _"
+
+#. Block in Comm category
+msgid "duelink receive"
+msgstr "duelink přijjmi"
+
+#. Block in Comm category
+msgid "duelink send _ starting at _"
+msgstr "duelink pošli _ od pozice _"
+
+#. Citilab ED1 Stepper Motor library block
+msgid "set motor pin _ for motor _ to _"
+msgstr "nastav pin _ pro motor _ na _"
+
+#. HTTP Client library block
+msgid "fetch URL _"
+msgstr "získej URL _"
+
+#. Color name input.
+msgid "cyan"
+msgstr "modrozelená"
+
+#. Color name input.
+msgid "magenta"
+msgstr "purpurová"
+
+#. Calliope Servoboard library label
+msgid "Calliope Servoboard"
+msgstr "Calliope Servoboard"
+
+#. Calliope MotionKit library label
+msgid "Calliope MotionKit"
+msgstr "Calliope MotionKit"
+
+#. Calliope NeoPixel library label
+msgid "Calliope NeoPixel"
+msgstr "Calliope NeoPixel"
+
+#. Calliope MotionKit library block
+msgid "MotionKit set servo _ to _ degrees (-90~90)"
+msgstr "MotionKit nastav servo _ do úhlu _ ° (-90~90)"
+
+#. Nezha Pro library label
+msgid "Nezha Pro"
+msgstr "Nezha Pro"
+
+#. Nehza Pro library choice
+msgid "M1"
+msgstr "M1"
+
+#. Nehza Pro library choice
+msgid "M2"
+msgstr "M2"
+
+#. Nehza Pro library choice
+msgid "M3"
+msgstr "M3"
+
+#. Nehza Pro library choice
+msgid "M4"
+msgstr "M4"
+
+#. LCD 16x2 (Seeed) library example
+msgid "Hi!"
+msgstr "Ahoj!"
+
+#. LCD Display library example
+msgid "Moon!"
+msgstr "Měsíc!"
+
+#. Settings menu option
+msgid "snapshot code on board"
+msgstr "snímek kódu v mikropočítači"
+
+#. Firmware install by URL dialog
+msgid "ESP32 firmware URL?"
+msgstr "URL s firmware ESP32?"
+
+#. Firmware install download failure
+msgid "Could not download"
+msgstr "Nelze stáhnout"
+
+#. Variable rename error message
+msgid "That name is already in use."
+msgstr "Toto jméno je již použito."
+
+#. Block right-click context menu
+msgid "delete obsolete block..."
+msgstr "smaž nepoužívaný blok ..."
+
+#. Block right-click context menu
+msgid "add to library"
+msgstr "přidat do knihovny"
+
+#. Examples folder
+msgid "folder;Widgets"
+msgstr "Widgets"
+
+#. String in file picker and library dialogs
+msgid "That URL does not return a MicroBlocks library."
+msgstr "Toto URL nevrací knihovnu Microblocks."
+
+#. Add library error message
+msgid "A library with that name is already in the project. Remove it first to make a new one."
+msgstr ""
+"Knihovna tohoto jména je již v projektu. Nejprve ji smažte a pak vytvořte "
+"znova."
+
+#. Placeholder text in the block search box (ctrl-space)
+msgid "search blocks and variables..."
+msgstr "hledání bloků a proměnných..."
+
+#. Shown in the block search box when no block matches the search
+msgid "no matches"
+msgstr "nenalezeno"
+
+#. Library folder
+#, fuzzy
+msgid "folder;Nezha"
+msgstr "Nezha"
+
+#. Library folder
+#, fuzzy
+msgid "folder;Planet X"
+msgstr "Planet X"
+
+#. Library name
+msgid "Nezha ESP32 Motor"
+msgstr "Nezha ESP32 motor"
+
+#. In MicroBlocks IDE project open
+msgid "URL?"
+msgstr "URL ?"
+
+#. In MicroBlocks IDE project save
+msgid "Untitled"
+msgstr "Bez názvu"
+
+#. In MicroBlocks IDE project open
+msgid "Open from URL"
+msgstr "Otevřít z URL"
+
+#. MicroBlocks IDE error message.
+msgid "Installing firmware on this board needs WebUSB, which only Chrome and Edge support. You can still program the board from this browser once it has MicroBlocks firmware."
+msgstr ""
+"Instalace firmware na tuto desku vyžaduje WebUSB podporovaný pouze "
+"prohlížeči Chrome a Edge. Mikropočítač můžete programovat z tohoto "
+"prohlížeče poté co do něj nainstalujete MicroBlocks firmware."
+
+#. MicroBlocks IDE error message.
+msgid "Could not open serial port"
+msgstr "Nelze otevřít sériový port"
+
+#. MicroBlocks IDE error message.
+msgid "Close any other program or browser tab using the board, then try again."
+msgstr ""
+"Zavřete ostatní programy nebo záložky prohlížeče pracující s mikropočítačem "
+"a pak zkuste znovu."
+
+#. Confirmation window
+msgid "Restore unsaved work?"
+msgstr "Obnovit neuložený projekt?"
+
+#. Scripting area right-click context menu
+msgid "paste all scripts from clipboard"
+msgstr "načíst všechny bloky ze schránky"
+
+#. Block selection right-click context menu
+msgid "run selected"
+msgstr "spustit vybrané bloky"
+
+#. Block selection right-click context menu
+msgid "stop selected"
+msgstr "zastavit vybrané bloky"
+
+#. Block selection right-click context menu
+msgid "toggle selected"
+msgstr "přepnout výběr"
+
+#. Block selection right-click context menu
+msgid "copy selection"
+msgstr "kopírovat výběr"
+
+#. MicroBlocks IDE information
+msgid "Installing firmware on this board is not supported yet in this version of MicroBlocks"
+msgstr ""
+"Instalace firmware do tohoto mikropočítače / desky není v této verzi "
+"MicroBlocks zatím podporována"
+
+#. MicroBlocks IDE information. Firmware install
+msgid "When the NeoPixels turn off"
+msgstr "Když NeoPixely zhasnou"
+
+#. MicroBlocks IDE information
+msgid "reconnect to the board by clicking the \"Connect\" button."
+msgstr "znovu připojte mikropočítač / desku tlačítkem \"Připojit\"."
+
+#. IDE confirmation message; opening serial port for firmware update
+msgid "Open port?"
+msgstr "Otevřít port ?"
+
+#. Load Library window shortcut option
+msgid "Libraries"
+msgstr "Knihovny"
+
+#. Load project window title
+msgid "Load Project"
+msgstr "Načíst projekt"
+
+#. MicroBlocks IDE information
+msgid "MicroBlocks hit an error, so the last thing it was doing may not have finished. Your project is still open: check that it looks right before you save it."
+msgstr ""
+"V MicroBlocks došlo k chybě takže poslední akce kterou prováděl nebyla "
+"dokončena. Projekt je stále otevřený: zkontrolujte jeho stav před uložením."
+
+#. MicroBlocks IDE error message.
+msgid "Program is too large to store on board."
+msgstr "Program je příliš velký a nelze jej uložit do mikropočítače / na desku."
+
+#. MicroBlocks IDE error message.
+msgid "This browser does not support WebBluetooth."
+msgstr "Tento prohlížeč nepodporuje WebBluetooth."
+
+#. MicroBlocks IDE information
+#, fuzzy
+msgid "Blocks and functions of %1 that this library does not define:"
+msgstr "Bloky a funkce %1 které nejsou v této knihovně definovány:"
+
+#. MicroBlocks IDE information
+#, fuzzy
+msgid "Blocks and functions of %1 that differ in this library:"
+msgstr "Bloky a funkce %1 které jsou v této knihovně odlišné:"
+
+#. MicroBlocks IDE error message.
+#, fuzzy
+msgid "Could not read: "
+msgstr "Nemohu najít/přečíst: "
+
+#. MicroBlocks IDE error message.
+#, fuzzy
+msgid "No library found in: "
+msgstr "Knihovna nenalezena v: "
+
+#. MicroBlocks IDE information. Firmware install
+msgid "Press the reset button on the board twice before proceeding."
+msgstr "Stiskněte dvakrát tlačítko reset na desce než budete pokračovat."
+
+#. MicroBlocks IDE information. Firmware install
+#, fuzzy
+msgid "Press the reset button on the board twice before proceeding. The NeoPixels should turn green."
+msgstr ""
+"Stiskněte dvakrát tlačítko reset na desce než budete pokračovat. Neopixely "
+"by se měly rozsvítit zeleně."
+
+#. MicroBlocks IDE error message.. Firmware install
+msgid "Could not find the firmware file %1."
+msgstr "Nelze najít soubor firmware %1."
+
+#. MicroBlocks IDE error message.. Firmware install
+#, fuzzy
+msgid "Could not find firmware files at"
+msgstr "Nelze najít soubory firmware na"
+
+#. MicroBlocks IDE information. Firmware install
+#, fuzzy
+msgid "The firmware file will be saved to your downloads folder."
+msgstr "Soubor firmware bude uložen do vašeho adresáře pro stahování."
+
+#. MicroBlocks IDE information. End erasing flash
+msgid "Done"
+msgstr "Hotovo"
+
+#. MicroBlocks IDE information. Module update
+msgid "%1 replaces %2"
+msgstr "%1 nahrazuje %2"
+
+#. Library name
+msgid "Distance (HC-SR04)"
+msgstr "Vzdálenost (HC-SR04)"
+
+#. Library name
+#, fuzzy
+msgid "Sound Primitives"
+msgstr "Zvuk - základy"
+
+#. New library window title
+msgid "Library name?"
+msgstr "Název knihovny ?"
+
+#. Load library from URL window title
+msgid "Library URL?"
+msgstr "URL knihovny ?"
+
+#. Block variable rename window title
+msgid "Variable Name?"
+msgstr "Jméno proměnné ?"
+
+#. MicroBlocks IDE message
+msgid "Erasing Flash..."
+msgstr "Probíhá mazání Flash ..."
+
+#, fuzzy
+msgid "Input name"
+msgstr "Zadej jméno"
+
+#. MicroBlocks IDE information message
+msgid "Error"
+msgstr "Chyba"
+
+#. Defined in filebrowser.js as a label. Appears in Load Project and Load Library windows
+msgid "Shortcuts"
+msgstr "Zkratky"
+
+#. Defined in libraryinfo.js as a label
+#, fuzzy
+msgid "None"
+msgstr "Nic"
+
+#. Button in Load Library window
+msgid "New Library"
+msgstr "Nová knihovna"
+
+#. MicroBlocks IDE. Script right-click context menu
+msgid "Show call tree"
+msgstr "Ukázat strom volání"
+
+#. Nezha ESP32 Motor library choice
+msgid "low"
+msgstr "nízká"
+
+#. Nezha ESP32 Motor library choice
+msgid "medium"
+msgstr "střední"
+
+#. Nezha ESP32 Motor library choice
+msgid "high"
+msgstr "vysoká"
+
+#. Nezha ESP32 Motor library choice
+msgid "mm"
+msgstr "mm"
+
+#. Nezha ESP32 Motor library choice
+msgid "counterclockwise"
+msgstr "proti směru hodinových ručiček"
+
+#. Nezha ESP32 Motor library choice
+msgid "shortest path"
+msgstr "nejkratší cesta"
+
+#. Nezha ESP32 Motor library choice
+msgid "no wait"
+msgstr "bez čekání"
+
+#. Nezha ESP32 Motor library choice
+msgid "wait until done"
+msgstr "čekej dokud se nedokončí"
+
+#. Nezha ESP32 Motor library block
+msgid "read motor _ absolute angle (degrees)"
+msgstr "přečti absolutní úhel (°) motoru _"
+
+#. Nezha ESP32 Motor library block
+msgid "read motor _ speed (degrees/sec)"
+msgstr "přečti rychlost motoru _ (°/sec)"
+
+#. Nezha ESP32 Motor library block
+msgid "read motor _ relative angle (degrees)"
+msgstr "přečti relativní úhel (°) motoru _"
+
+#. Nezha ESP32 Motor library block
+msgid "turn motor _ speed _ % direction _ to absolute angle _"
+msgstr "otoč motor _ rychlostí _ % ve směru _ do úhlu _ °"
+
+#. Nezha ESP32 Motor library block
+msgid "turn motor _ speed _ % direction _ for _ _"
+msgstr "roztoč motor _ rychlostí _ % ve směru _ po _ _"
+
+#. Nezha ESP32 Motor library block
+msgid "reset motor _ position"
+msgstr "vynuluj pozici motoru _"
+
+#. Nezha ESP32 Motor library block
+#, fuzzy
+msgid "drive robot at _ % speed _ with _ acceleration for _ _"
+msgstr "robot jeď na _ % rychlost _ s akcelerací _ po _ _"
+
+#. Nezha ESP32 Motor library block
+#, fuzzy
+msgid "run robot left wheel speed _ % right wheel speed _ %"
+msgstr "robot levé kolo rychlost _ % pravé kolo rychlost _ %"
+
+#. Nezha ESP32 Motor library block
+#, fuzzy
+msgid "set robot left wheel _ right wheel _"
+msgstr "nastav robota - pravé kolo _ levé kolo _"
+
+#. Nezha ESP32 Motor library block
+msgid "set robot wheel diameter _ mm"
+msgstr "nastav průměr kola robota na _ mm"
+
+#. Nezha ESP32 Motor library block
+msgid "stop robot"
+msgstr "zastav robota"
+
+#. Nezha ESP32 Motor library block
+#, fuzzy
+msgid "turn robot at _ % speed with _ acceleration by _ degrees"
+msgstr "otoč robota rychlostí _ % s akcelerací _ o úhel _ °"
+
+#. Nezha ESP32 Motor library block
+msgid "start motor _ speed _ % direction _"
+msgstr "spusť motor _ rychlostí _ % ve směru _"
+
+#. Nezha ESP32 Motor library block
+msgid "stop motor _"
+msgstr "zastav motor _"
+
+#. MicroBlocks IDE. Script right-click context menu
+msgid "show call tree"
+msgstr "ukázat strom volání"
+
+#. Load library window title
+msgid "Load Library"
+msgstr "Načíst knihovnu"
+
+#. Open project window title.
+msgid "Open Project"
+msgstr "Otevřít projekt"
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr "Umístění"
+
+#. In Library Information window
+#, fuzzy
+msgid "Library Name"
+msgstr "Název knihovny"
+
+#. In Library Information window
+msgid "Description"
+msgstr "Popis"
+
+#. In Library Information window
+msgid "Author"
+msgstr "Autor"
+
+#. In Library Information window
+msgid "Version"
+msgstr "Verze"
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr "Závislosti"
+
+#. In Library Information window
+msgid "Category"
+msgstr "Kategorie"
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr "Přidat"
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr "Odstranit"

@@ -20,10 +20,10 @@ class LibraryInfoWindow extends FloatingWindow {
 			title: library.moduleName,
 			body: contents,
 			buttons: buttons,
-			height: 350,
-			width: 350,
-			resizable: true,
-			className: 'library'
+			height: forEditing ? 520 : 420,
+			width: 420,
+			resizable: forEditing,
+			className: ['--library', forEditing ? '--editing' : '--not-editing']
 		});
 		this.cachedLibraryName = library.moduleName;
 		this.library = library;
@@ -55,11 +55,12 @@ class LibraryInfoWindow extends FloatingWindow {
 		} else if (selector == 'version') {
 			return input.value.split('.').map(part => parseInt(part));
 		} else if (selector == 'dependencies') {
-			return (
-				Array.from(input.children)
+			let list = input.querySelector('.window__library-dependencies-list');
+			return list ?
+				Array.from(list.children)
 					.filter(element => element.hasAttribute('data-value'))
-					.map(element => element.getAttribute('data-value'))
-			);
+					.map(element => element.getAttribute('data-value')) :
+				[];
 		} else if (selector == 'moduleCategory') {
 			return input.getAttribute('data-value');
 		}
@@ -67,51 +68,75 @@ class LibraryInfoWindow extends FloatingWindow {
 
 	bodyDiv() {
 		let div = newDiv();
+		div.classList.add('window__library');
 
 		div.appendChild(this.fieldFor('moduleName'));
 		div.appendChild(this.fieldFor('description'));
 
-		let fieldGroup = newDiv('window__field_group');
+		let fieldGroup = newDiv('window__library-blocks-row');
 		fieldGroup.appendChild(this.fieldFor('author'));
 		fieldGroup.appendChild(this.fieldFor('version'));
 		div.appendChild(fieldGroup);
 
-		fieldGroup = newDiv('window__field_group');
+		fieldGroup = newDiv('window__library-blocks-row');
 		fieldGroup.appendChild(this.fieldFor('dependencies'));
 		fieldGroup.appendChild(this.fieldFor('moduleCategory'));
 		div.appendChild(fieldGroup);
+
 		return div;
 	}
 
 	fieldFor(selector) {
-		let field = newDiv('window__field');
+		let field = newDiv('window__library-block');
+		let title = newElement('h3');
 		let label = newLabel(this.labelFor(selector));
+		title.appendChild(label);
+
 		let input =
 			['moduleName', 'author'].includes(selector) ?
 				this.textInput(selector) :
 				this[selector + 'Input']();
-		field.classList.add(selector);
-		field.appendChild(label);
+
+		field.classList.add(`--${selector}`);
+
+		field.appendChild(title);
 		field.appendChild(input);
 		this.fields[selector] = input;
 		return field;
 	}
 
+	// BERNAT & JOHN:
+	// - Review this
+	// - Switch 'input' to 'value'?
 	textInput(selector, value) {
-		let input = document.createElement('input');
+		let input;
+		if (this.forEditing) {
+			input = document.createElement('input');
+			input.type = 'text';
+			input.value = value ?? this.library[selector];
+		} else {
+			input = newDiv();
+			input.innerHTML = `<l->${value ?? this.library[selector]}</l->`;
+		}
 		input.setAttribute('data-undraggable', true);
 		input.classList.add('window__input');
-		input.type = 'text';
-		input.value = value ?? this.library[selector];
 		input.readOnly = !this.forEditing;
 		return input;
 	}
 
+	// BERNAT & JOHN:
+	// - Review this
+	// - Switch 'input' to 'value'?
 	descriptionInput() {
-		let textarea = document.createElement('textarea');
+		let textarea;
+		if (this.forEditing) {
+			textarea = document.createElement('textarea');
+			textarea.textContent = this.library.description;
+		} else {
+			textarea = newDiv();
+			textarea.innerHTML = marked.parse(this.library.description);
+		}
 		textarea.setAttribute('data-undraggable', true);
-		textarea.textContent = this.library.description;
-		textarea.readOnly = !this.forEditing;
 		return textarea;
 	}
 
@@ -120,31 +145,40 @@ class LibraryInfoWindow extends FloatingWindow {
 	}
 
 	dependenciesInput() {
-		let div = newDiv('dependency__list');
+		let div = newDiv('window__library-dependencies');
+
 		if (this.library.dependencies.length) {
+			let list = newElement('ul', 'window__library-dependencies-list');
 			this.library.dependencies.forEach(dep => {
-				let span = document.createElement('span');
-				span.innerText = this.parseLibName(dep);
-				span.setAttribute('data-value', dep);
-				div.appendChild(span);
+				let li = document.createElement('li');
+				li.innerText = this.parseLibName(dep);
+				li.setAttribute('data-value', dep);
+				list.appendChild(li);
 			});
+			div.appendChild(list);
+
 		} else {
 			let text = newLabel('None');
 			div.appendChild(text);
 		}
+
 		if (this.forEditing) {
+			let actionsContainer = newDiv('window__library-dependencies-actions');
+
 			let addButton = document.createElement('button');
 			let removeButton = document.createElement('button');
 			addButton.classList.add('button-rounded');
-			addButton.innerText = '+';
+			addButton.innerText = 'Add';
 			addButton.onclick = (event) => this.addDependency(event);
 			removeButton.classList.add('button-rounded');
-			removeButton.innerText = '-';
+			removeButton.innerText = 'Remove';
 			removeButton.onclick = (event) => {
 				this.removeDependency(event, removeButton);
 			};
-			div.appendChild(addButton);
-			div.appendChild(removeButton);
+
+			actionsContainer.appendChild(addButton);
+			actionsContainer.appendChild(removeButton);
+			div.appendChild(actionsContainer);
 		}
 		return div;
 	}
@@ -213,22 +247,29 @@ class LibraryInfoWindow extends FloatingWindow {
 
 	moduleCategoryInput() {
 		let button = newElement('button');
-		button.style.backgroundColor =
-			Categories.colorFor(this.library.moduleCategory);
 		button.setAttribute('data-value', this.library.moduleCategory);
+		button.classList.add('window__library-color-button');
+		button.classList.add('--' + slugify(this.library.moduleCategory));
+
+		// Button only in editing mode
+		if (!this.forEditing) return button;
+
 		button.onclick = (event) => {
 			Menus.popUpFromDescriptor(
 				{
 					selector: 'categoryColor',
 					type: 'context',
 					items: Categories.categoryNames().map(catName => {
-						let item = newDiv('category--color-item'),
-							color = newDiv('color--rectangle'),
-							label = newElement('span');
-						color.style.backgroundColor = Categories.colorFor(catName);
-						label.innerText = catName;
+						let item = newDiv('menu__button-color'),
+							color = newDiv('menu__button-color-sample'),
+							label = newElement('l-'),
+							colorSlug = slugify(catName);
+
+						color.classList.add(`--${colorSlug}`);
+						label.innerText = 'cat;' + catName;
 						item.appendChild(color);
 						item.appendChild(label);
+
 						return {
 							label: item,
 							action: () => {
@@ -260,7 +301,7 @@ class LibraryInfoWindow extends FloatingWindow {
 			author: 'Author',
 			version: 'Version',
 			dependencies: 'Dependencies',
-			moduleCategory: 'Color'
+			moduleCategory: 'Category'
 		}[selector];
 	}
 }

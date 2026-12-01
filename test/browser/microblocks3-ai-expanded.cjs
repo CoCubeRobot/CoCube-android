@@ -42,7 +42,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
   await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);qaConnected=true;};return MB_connection.connect('serial');});
   }
   await page.waitForFunction(()=>window.qaConnected,null,{timeout:60000});
-  const notice=page.locator('win-.inform').filter({hasText:'Firmware version'});if(await notice.count())await notice.getByRole('button',{name:'Ok',exact:true}).tap();
+  const notice=page.locator('win-:is(.inform,.--inform)').filter({hasText:'Firmware version'});if(await notice.count())await notice.getByRole('button',{name:/^ok$/i}).tap();
   await page.evaluate(()=>{
    const handle=MB_connection.handleMessage;MB_connection.handleMessage=function(msg){
     if([17,19].includes(msg[1]))qaTaskEvents.push({op:msg[1],chunk:msg[2],error:msg[1]===19?this.errorString(msg[5]):null});

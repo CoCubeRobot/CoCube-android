@@ -160,3 +160,8 @@
  .learning-map-choice{min-height:62px;padding:8px;gap:12px}
  .learning-map-choice img{width:80px}
 }
+
+/* Keep a long off-line/error footer inside its own row on phone landscape. */
+@media(max-width:899px) and (min-width:551px){
+ .learning-map .learning-footer{min-height:0;overflow:auto;align-self:stretch;justify-content:flex-start}
+}

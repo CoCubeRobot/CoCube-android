@@ -11,7 +11,12 @@ for(const [width,height] of [[740,360],[853,394],[1024,768]]){
  const tapXY=async(x,y)=>{await p.touchscreen.tap(x,y);await p.waitForTimeout(150);};
  const tap=async(locator)=>{await locator.waitFor({state:'visible'});await locator.scrollIntoViewIfNeeded();const r=await locator.boundingBox();assert(r&&r.y>=0&&r.y+r.height<=height+1,'tap target must fit '+await locator.innerText());await locator.tap();await p.waitForTimeout(100);};
  const swipe=async(x,y,toX,toY)=>{await touch('touchStart',x,y);for(let i=1;i<=12;i++){await touch('touchMove',x+(toX-x)*i/12,y+(toY-y)*i/12);await p.waitForTimeout(20);}await touch('touchEnd');await p.waitForTimeout(150);};
- const clearMenu=async()=>{await tapXY(width-20,100);await p.waitForFunction(()=>!Menus.current());};
+ const clearMenu=async()=>{
+ const point=await p.evaluate(()=>{const canvas=document.querySelector('#canvas'),r=canvas.getBoundingClientRect();
+  for(let y=r.bottom-8;y>r.top+8;y-=20)for(let x=r.right-8;x>r.left+8;x-=20)if(document.elementFromPoint(x,y)===canvas)return{x,y};
+  throw new Error('No uncovered canvas point for menu dismissal');
+ });await tapXY(point.x,point.y);await p.waitForFunction(()=>!Menus.current());
+};
  await p.goto(base+'/');await p.waitForFunction(()=>window.CoCubeMB3Ready);await p.locator('.app-preloader').waitFor({state:'hidden'});
  // All top menus close with a canvas touch, including overflowing languages.
  for(const selector of ['language','settings','project']){
@@ -76,7 +81,8 @@ for(const [width,height] of [[740,360],[853,394],[1024,768]]){
  await tap(p.locator('#menu-project button').filter({hasText:/^Open$/}));
  await tap(p.locator('browser- .window__close'));
  await tap(p.locator('.top-bar__main-menu-button.--project'));
- await tap(p.locator('#menu-project button').filter({hasText:/^Open from URL$/}));
+ await tap(p.locator('#menu-project button').filter({hasText:/^Open$/}));
+ await tap(p.locator('browser- button').filter({hasText:/^Cloud$/}));
  await tap(p.locator('win- .window__close'));
  await tap(p.locator('.top-bar__main-menu-button.--project'));
  await tap(p.locator('#menu-project button').filter({hasText:/^New$/}));
@@ -96,11 +102,11 @@ const p=await context.newPage();await p.addInitScript(()=>localStorage.setItem('
 const startupErrors=[];p.on('pageerror',error=>startupErrors.push(error.message));
 await p.goto(base+'/');await p.waitForFunction(()=>window.CoCubeMB3Ready);
 await p.evaluate(async()=>{const block=MB_Parser.blockFor([['whenStarted'],['waitMillis',1000]]);MB_editor.addBlockToScriptsAt(block,100,100);MB_editor.scriptChanged();await MB_editor.step();await MB_editor.autosave.writeNow();});
-await p.reload();await p.locator('win-.confirm').waitFor();await p.setViewportSize({width:853,height:394});
-const fit=await p.locator('win-.confirm').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;});assert(fit,'startup restore dialog must fit after rotation');
-await p.locator('win-.confirm .window__buttons button').filter({hasText:/^Yes$/}).tap();
+await p.reload();await p.locator('win-:is(.confirm,.--confirm)').waitFor();await p.setViewportSize({width:853,height:394});
+const fit=await p.locator('win-:is(.confirm,.--confirm)').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth;});assert(fit,'startup restore dialog must fit after rotation');
+await p.locator('win-:is(.confirm,.--confirm) .window__buttons button').filter({hasText:/^Yes$/}).tap();
 await p.waitForFunction(()=>window.CoCubeMB3Ready&&MB_editor.project.main.scripts.length===1);
-assert.equal(await p.locator('win-.inform').count(),0,'Startup recovery must not produce an IDE error window');
+assert.equal(await p.locator('win-:is(.inform,.--inform)').count(),0,'Startup recovery must not produce an IDE error window');
 assert.deepEqual(startupErrors,[]);
 console.log('PASS startup restore dialog orientation change, bounds and touch accept');await context.close();
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

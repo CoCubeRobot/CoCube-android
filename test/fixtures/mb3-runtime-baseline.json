@@ -1,0 +1,17 @@
+{
+  "sourceCommit": "b8c81b7",
+  "boardieVersion": "v411",
+  "files": {
+    "gp_wasm.data": "52ec75bdfb8ca899fa749cb1e923297a9f5a02b1b38414fdb0cfca362c69a287",
+    "gp_wasm.js": "89f68e5cf4f53f88bb6f9a8667da35d64a5a889a6fcd01c59a63ba95534d6539",
+    "gp_wasm.wasm": "1893214cf1db6241258a9448a46bff1f811b636be63aed52bc8eb63d27dd1bef",
+    "boardie/styles.css": "26be27d4ac5970cf11126d5a0107c0341cdbd0eded600407cd9be799eb927bb2",
+    "boardie/boardie.html": "ecc2fc706f9c853c1381f1633afde32465898e642f15b842402370c51f688d51",
+    "boardie/run_boardie.wasm": "72c1792ffaaa2a53423c7bc9b8efe7e9c72e20abba4e2cecbea9c2ce351881af",
+    "boardie/adafruit_font.ttf": "27d14606ec63400e00e8830bde9671d93ad6578a9d5c83ad961adef9a48cf9d1",
+    "boardie/README": "ca13e24be850acb1736d32f465956d42d15f539a1ceb21cb1b646be2d3682bdc",
+    "boardie/vm.html": "a3e7e456f166bffe9ec186861853c62386f74303354c64f8a4306477dc840509",
+    "boardie/boardie.js": "916eb6d7b276349f44cf82fe8f76dc334d1c60326d8be2c6615dcfd4500617ea",
+    "boardie/run_boardie.js": "4f2a9c2a48d689f1fa9cf0c900a16008e16d5ae41314b5f54af065d116d09ea4"
+  }
+}

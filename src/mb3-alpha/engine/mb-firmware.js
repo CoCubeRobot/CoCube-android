@@ -104,11 +104,6 @@ MB_Firmware.hasSaveDialog = function () {
 	return (typeof window !== 'undefined') && (typeof window.showSaveFilePicker === 'function');
 }
 
-MB_Firmware.isPilot = function () {
-	// A pilot IDE is served from run-pilot, or from port 8000 while one is being tested.
-	return ['run-pilot', ':8000'].some((s) => location.href.includes(s));
-}
-
 // Installing
 
 MB_Firmware.isUpdatableBoard = function (boardType) {
@@ -246,7 +241,7 @@ MB_Firmware.installESPFirmwareFromURL = async function () {
 
 MB_Firmware.installESPFirmwareFromRepo = async function () {
 	// Offer the ESP firmware files on microblocks.fun for this IDE version, and install the one chosen.
-	const version = this.isPilot() ? 'pilot' : 'v' + (await MB_connection.readVersionFile()).replace(/-pilot$/, '');
+	const version = MB_connection.isPilot ? 'pilot' : 'latest';
 	const folder = 'https://microblocks.fun/downloads/' + version + '/vm/';
 	const listing = await this.download(folder, false);
 	const items = [];
@@ -316,10 +311,10 @@ MB_Firmware.flashVM = async function (boardName, eraseFlashFlag, vmData) {
 	// boot loader. boardName may instead be the name of the firmware file vmData came from.
 	MB_connection.disconnect(); // so the board's messages do not interfere with the install
 	this.showSpinner();
-	const port = await this.openESPPort();
-	if (!port) {
+	const port = new MB_CommPort();
+	if (!(await this.openESPPort(port))) {
 		fireIDEEvent('spinner.hide');
-		MB_editor.inform(localized('Could not open serial port'));
+		if (!port.openFailed) MB_editor.inform(localized('Could not open serial port'));
 		return;
 	}
 	this.showSpinner();
@@ -358,11 +353,10 @@ MB_Firmware.showSpinner = function () {
 		note: '(press ESC to cancel)', percent: 0 });
 }
 
-MB_Firmware.openESPPort = async function () {
-	// Answer an open MB_CommPort for the install, or null. Opening a port needs a
-	// user gesture, which the answer to this question provides.
-	if (!(await MB_editor.confirm(localized('Open port?')))) return null;
-	const port = new MB_CommPort();
+MB_Firmware.openESPPort = async function (port) {
+	// Open the given MB_CommPort for the install and answer whether it is open.
+	// Opening a port needs a user gesture, which the answer to this question provides.
+	if (!(await MB_editor.confirm(localized('Open port?')))) return false;
 	await port.serialConnect();
-	return port.isConnected() ? port : null;
+	return port.isConnected();
 }

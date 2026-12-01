@@ -1,10 +1,20 @@
-# CoCube MicroBlocks 3 Alpha 实验（2026-10-28）
+# CoCube MicroBlocks 3 Alpha 实验
+
+当前更新：2026-12-01，**仅独立 Alpha Web**。地图与 AI 暂不同步到手机；不构建、安装或发布 Android/iOS。下文十月的 Android 说明保留作历史记录。
+
+- 编辑器：上游 `dev` 提交 `c8e7fb88b2c8d1760fa862e93a59427d71bb7404`，IDE `3.0.2-pilot`。
+- CoCube 库更新至 2.24，六个配套例程同步；外接模块/Sengo2 保留。
+- 保留已验证的 GP/Boardie 二进制（Boardie VM 411）；上游版本文件标注的 VM 427 不代表本轮更新了固件。
+- 全套网页测试：`npm run test:alpha:web`。自动构建、启动本地预览，运行 Node 测试和浏览器回归，输出 `artifacts/alpha-web-*/results.json` 及逐项日志、截图。
+- `mobile-gestures`/`touch` 是浏览器模拟触摸，`device`/`map-device` 使用模拟 WebSerial/WebBluetooth；都不会操作真机。AI 使用实际打包的 Boardie WASM 和本地模型。
+- 更新工具：`python3 scripts/update-mb3-upstream.py --revision <提交>`，再 `npm run build`。引擎/UI 文件哈希保存在 `SOURCE-INFO.json`，用于防止新旧快照混用。
+- 本轮清单和验证范围：[GOAL-ALPHA-WEB-20261201.md](GOAL-ALPHA-WEB-20261201.md)。
 
 ## 范围
 
 - smallvm 与 Android 都使用本地分支 `codex/microblocks3-alpha-20261028`，通过独立 worktree 实验。
 - 默认积木编程使用上游 JavaScript 编辑器，工具栏可以切换现有 ICON，两个项目分别保留。
-- 本次只做 Android；不修改 iOS、NLD、cocube.fun 或 icon.cocube.fun。
+- 十月的接入实验仅做 Android；本轮十二月更新仅做独立 Web，不修改 iOS、NLD、cocube.fun 或 icon.cocube.fun。
 - 独立网站：https://cocube-microblocks3-alpha.pages.dev/
 - Android 调试包：`artifacts/CoCube-3-Test-1.9.3-mb3-alpha-20261101.apk`。
 - 名称 CoCube 3 Test，包名 `com.cocuberobot.mb.mb3.debug`，版本 `1.9.3-mb3-alpha`，与正式应用分别安装。
@@ -12,10 +22,10 @@
 ## 上游来源
 
 源码：https://codeberg.org/MicroBlocks/smallvm.git ，首次导入 dev 提交 `be4ea2d32f1da9948f3b7c5b9ecda56641cd6fc0`，2026-11-01 已同步编辑器/库/翻译资源至 `4b0f1e741cb72e18c5fefb37d5ee556ea60f631c`。
-这对应官方公布的 MicroBlocks 3.0 Alpha。版本文件仍写 IDE 2.5.12 / VM 421，尚不是正式 3.0 发布号。
+上述十一月快照对应 MicroBlocks 3.0 Alpha，当时版本文件为 IDE 2.5.12 / VM 421。十二月已更新到页首注明的 3.0.2-pilot 快照。
 
 smallvm worktree 在 `../../mb_official/smallvm_mobile-mb3-experiment`。
-这是新 JavaScript 网页编辑器的源码快照接入，不是全量合并上游 GP 与固件。CoCube、外接模块、Sengo2 控制库保留当前应用版本。未给小车烧录新固件。
+这是新 JavaScript 网页编辑器的源码快照接入，不是全量合并上游 GP 与固件。本轮 CoCube 库为 2.24，外接模块、Sengo2 控制库保留原版本。未给小车烧录新固件。
 
 `src/mb3-alpha` 包含固定上游快照；`scripts/sync-mb3.mjs` 从 smallvm 实验 worktree 同步。可设置 `COCUBE_MB3_SOURCE` 指定其他来源。只有 Android 仓库时使用已提交快照构建。
 

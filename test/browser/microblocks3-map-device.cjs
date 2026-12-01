@@ -51,10 +51,10 @@ const fs=require('node:fs');
   await page.goto((process.env.COCUBE_TEST_URL||'http://127.0.0.1:4220')+'/');
   await page.waitForFunction(()=>window.CoCubeMB3Ready);
   await page.evaluate(()=>{const original=MB_connection.justConnected;MB_connection.justConnected=async function(){await original.call(this);window.mockReady=true;};return MB_connection.connect('serial');});
-  if(Number(process.env.COCUBE_MOCK_VM||421)<421){await page.locator('win-.confirm .window__buttons button').filter({hasText:/^No$/}).tap();}
+  if(Number(process.env.COCUBE_MOCK_VM||421)<300){await page.locator('win-:is(.confirm,.--confirm) .window__buttons button').filter({hasText:/^No$/}).tap();}
   await page.waitForFunction(()=>window.mockReady,null,{timeout:60000});
   assert.equal(await page.evaluate(()=>MB_connection.vmVersion),Number(process.env.COCUBE_MOCK_VM||421));
-  assert(await page.locator('.top-bar__controls-connect').evaluate(e=>e.classList.contains('--is-connected')));
+  assert(await page.locator('[data-ide="ide"]').evaluate(e=>e.classList.contains('--is-connected')));
   await page.evaluate(()=>CoCubeLearning.panel.show());
   const before=await page.evaluate(()=>({indices:[...MB_editor.project.varIndices],runs:mockRuns.length,wire:mockWire.length,scripts:MB_editor.project.allScripts().length}));
   await page.locator('.learning-map .learning-primary').tap();
@@ -116,7 +116,7 @@ const fs=require('node:fs');
       helperVisible:editor.scriptsPane().children.includes(oldHelper),userPreserved:editor.scriptsPane().children.includes(user),
       newBlock:project.libraryNamed('CoCube AI').blockList.includes('CoCube AI object detected')&&project.libraryNamed('CoCube AI').blockList.includes('CoCube AI mode available')};
   },fs.readFileSync('test/fixtures/CoCube-AI-v1.ubl','utf8'));
-  assert.deepEqual(migrated,{version:[1,2],indicesPreserved:true,helperVisible:false,userPreserved:true,newBlock:true},'Old AI project upgrades without replacing user scripts or variable slots');
+  assert.deepEqual(migrated,{version:[1,3],indicesPreserved:true,helperVisible:false,userPreserved:true,newBlock:true},'Old AI project upgrades without replacing user scripts or variable slots');
   await page.evaluate(()=>CoCubeLearning.panel.close());
   await page.locator('[data-editor-switch="icon"]').click();
   await page.waitForFunction(()=>CoCubeAndroid.iconActive()&&!document.querySelector('.cocube-mb3-transition'));

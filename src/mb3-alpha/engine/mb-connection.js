@@ -53,11 +53,13 @@ class MB_Connection {
 		'PiBody': ['PiBody'],
 		'ESP32 STEAMakers': ['HTTP client', 'SDCard'],
 		'STEAMakers AI': ['HTTP client', 'SDCard'],
+		'Nezha for ESP32': ['Nezha ESP32', 'Nezha ESP32 Motor', 'Nezha ESP32 Speech Recognition', 'Basic Sensors', 'Widgets'],
 	};
 
 	constructor() {
 		this.msgDict = null;
 		this.ideVersion = '0.0.0';     // GP's defaults until the version file is
+		this.isPilot = false;
 		this.latestVmVersion = 0;      // read (MicroBlocksRuntime.gp:1100-1101)
 		this.versionsRead = null;      // the read, once started
 		this.port = null;
@@ -659,7 +661,9 @@ class MB_Connection {
 		} else if (firstByte === 251) { // long message
 			if (this.recvBuf.length < 5) return false; // incomplete length field
 			const bodyBytes = (this.recvBuf[4] << 8) | this.recvBuf[3];
-			if (bodyBytes >= 1024) {
+			// the CRCs of all chunks come in one message of five bytes per chunk
+			const maxBody = (this.recvBuf[1] === this.msgNameToID('allCRCsMsg')) ? (5 * 255) : 1023;
+			if (bodyBytes > maxBody) {
 				console.log('Serial error, length:', bodyBytes);
 				this.discardMessage();
 				return true;
@@ -957,6 +961,7 @@ class MB_Connection {
 		// build must copy the file, or this answers GP's missing-file default.
 		if (this.versionsRead == null) {
 			this.ideVersion = '0.0.0';
+			this.isPilot = false;
 			this.latestVmVersion = 0;
 			this.versionsRead = MB_Files.readFile('versions').then((data) => {
 				if (data === undefined) this.versionsRead = null; // not read, so the next check tries again
@@ -965,8 +970,19 @@ class MB_Connection {
 					if (line.startsWith('VM ')) this.latestVmVersion = Number(line.slice(3));
 				}
 			});
+
 		}
-		return this.versionsRead.then(() => this.ideVersion);
+		return this.versionsRead.then(() => {
+			// Check for pilot release
+			let i = this.ideVersion.toLowerCase().indexOf('-pilot');
+			if (i >= 0) {
+				this.isPilot = true;
+				this.ideVersion = this.ideVersion.slice(0, i); // remove '-pilot'
+			}
+			// these locations run as if they are the pilot release
+			if (['run-pilot', ':8000'].some((s) => location.href.includes(s))) this.isPilot = true;
+			return this.ideVersion;
+		});
 	}
 
 

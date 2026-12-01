@@ -11,38 +11,34 @@ const dir='artifacts/map-ai-qa';fs.mkdirSync(dir,{recursive:true});
    await page.addInitScript(locale=>localStorage.setItem('user-prefs',JSON.stringify({locale})),locale);
    const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto(base);await page.waitForFunction(()=>window.CoCubeLearning&&getComputedStyle(document.querySelector('.app-preloader')).opacity==='0');
-   // Enter using the actual project menu, then touch the new entry.
-   await page.locator('[data-ide="main-menu"] button').filter({has:page.locator('svg')}).last().tap().catch(async()=>page.evaluate(()=>Menus.popUp('project')));
-   // The stock menu selector is stable even when labels are translated.
-   if(!await page.locator('.menu').count())await page.evaluate(()=>Menus.popUp('project'));
-   const menuEntry=page.locator('.menu__button').filter({hasText:locale==='en'?'Map & AI':locale==='zh-chs'?'地图与 AI':'Mapa e IA'});
-   await menuEntry.tap();await page.waitForFunction(()=>CoCubeLearning.panel.opened);
+   // Enter using the actual map toolbar entry.
+   await page.locator('[data-learning-tab="map"]').tap();await page.waitForFunction(()=>CoCubeLearning.panel.opened);
    await page.locator('.learning-map .learning-primary').tap();await page.waitForTimeout(600);
    assert(await page.locator('.learning-map .learning-error').isVisible(),'Connection error remains readable');
-   const canceledChooser=page.waitForEvent('filechooser');await page.locator('.learning-map .learning-toolbar button').first().tap();
+   const canceledChooser=page.waitForEvent('filechooser');await page.locator('.learning-map .learning-toolbar button').nth(1).tap();
    await(await canceledChooser).setFiles([]);await page.waitForFunction(()=>!CoCubeLearning.panel.busy);
    assert.equal(await page.evaluate(()=>CoCubeLearning.panel.map.image),'','Cancel does not alter project');
    await page.screenshot({path:`${dir}/map-empty-${width}.png`});
-   const chooser=page.waitForEvent('filechooser');await page.locator('.learning-map .learning-toolbar button').first().tap();
-   await(await chooser).setFiles(`${dir}/tutorial-map.png`);
+   const chooser=page.waitForEvent('filechooser');await page.locator('.learning-map .learning-toolbar button').nth(1).tap();
+   await(await chooser).setFiles('src/learning/maps/maze.jpg');
    await page.waitForFunction(()=>!!CoCubeLearning.panel.image);
    await page.screenshot({path:`${dir}/map-imported-${width}.png`});
-   await page.locator('.learning-map .learning-toolbar button').nth(1).tap();
+   await page.locator('.learning-map .learning-toolbar button').nth(2).tap();
    const settings=page.locator('.learning-map-settings');
    await settings.locator('[name=width]').fill('600');await settings.locator('[name=height]').fill('400');
    await page.screenshot({path:`${dir}/map-settings-${width}.png`});
    const apply=settings.locator('button');const box=await apply.boundingBox();assert(box&&box.y>=0&&box.y+box.height<=height,'Apply must be visible');
    await apply.tap();await page.waitForFunction(()=>CoCubeLearning.panel.map.width===600);
-   await page.locator('.learning-map .learning-toolbar button').nth(1).tap();
+   await page.locator('.learning-map .learning-toolbar button').nth(2).tap();
    if(await page.locator('.learning-settings-window').count()){
     await page.locator('.learning-settings-window .window__close').tap();
     assert.equal(await page.locator('.learning-settings-window').count(),0,'Settings close removes window');
-    await page.locator('.learning-map .learning-toolbar button').nth(1).tap();
+    await page.locator('.learning-map .learning-toolbar button').nth(2).tap();
     // The settings window covers the tabs on a short landscape screen.
     await page.evaluate(()=>CoCubeLearning.panel.show('ai'));
     assert.equal(await page.locator('.learning-settings-window').count(),0,'Changing tab closes settings');
     await page.locator('.learning-tabs button').first().tap();
-   }else await page.locator('.learning-map .learning-toolbar button').nth(1).tap();
+   }else await page.locator('.learning-map .learning-toolbar button').nth(2).tap();
    await page.waitForFunction(()=>!MB_editor.saveNeeded);
    const roundtrip=await page.evaluate(()=>{
     const text=MB_editor.project.codeString(),project=new MB_Project().loadFromString(text);

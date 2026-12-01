@@ -16,7 +16,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
  assert(await page.evaluate(()=>Menus.connection.items.some(i=>i.label==='open Boardie')),'Native simulator menu entry');
  await page.evaluate(()=>GP.apiCall('board.connect',['Boardie']));
  await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.O,null,{timeout:60000});
- const notice=page.locator('win-.inform').filter({hasText:'Firmware version'});if(await notice.count())await notice.getByRole('button',{name:'Ok',exact:true}).tap();
+ const notice=page.locator('win-:is(.inform,.--inform)').filter({hasText:'Firmware version'});if(await notice.count())await notice.getByRole('button',{name:/^ok$/i}).tap();
  await page.evaluate(()=>{
   const store=MB_CodeManager.prototype.storeChunkOnBoard;MB_CodeManager.prototype.storeChunkOnBoard=async function(id,data,crc){const ok=await store.call(this,id,data,crc);if(!ok)console.log('STORE DEBUG',JSON.stringify({id,size:data.length,expected:crc,actual:this.lastCRC,full:this.codeStoreFull,running:this.savesInProgress}));return ok;};
   window.qaVM=GP.boardie.iframe;window.qaDisplayFrames=[];window.qaErrors=[];window.qaGraphs=[];window.qaClears=0;

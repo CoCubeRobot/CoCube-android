@@ -6,7 +6,7 @@
 
 // mb-editor.js - MicroBlocks top-level editor.
 
-/* global MB_BlockSearchBox, MB_Files, MB_FilePicker, MB_LibraryImportDialog, MB_LibraryInfoDialog, MB_Module, MB_Parser, MB_Specs, MB_Project, Color, Point, BlockMorph, ReporterBlockMorph, ScriptsMorph, ScrollFrameMorph, StringMorph, HatBlockMorph, SpeechBubbleMorph, TextMorph, ZOOM, world, askChrome, blockScale, chromeDrawnMenu, chromeMenuFor, clipboardText, cropTransparent, errorFrame, errorSite, fireIDEEvent, fixEmbeddedQuotes, fixedCallArgs, forEachExpression, htmlText, isMobile, isReportableError, localized, readGPClipboard, setClipboardBuffer, uniqueNameNotIn, waitMSecs */
+/* global MB_BlockSearchBox, ColorSlotPickerMorph, MB_Files, MB_FilePicker, MB_LibraryImportDialog, MB_LibraryInfoDialog, MB_Module, MB_Parser, MB_Specs, MB_Project, Color, Point, BlockMorph, ReporterBlockMorph, ScriptsMorph, ScrollFrameMorph, StringMorph, HatBlockMorph, SpeechBubbleMorph, TextMorph, ZOOM, world, askChrome, blockScale, detect, chromeDrawnMenu, chromeMenuFor, clipboardText, cropTransparent, errorFrame, errorSite, fireIDEEvent, fixEmbeddedQuotes, fixedCallArgs, forEachExpression, htmlText, isMobile, isReportableError, localized, readGPClipboard, setClipboardBuffer, uniqueNameNotIn, waitMSecs */
 
 class MB_Editor {
 	constructor() {
@@ -20,7 +20,7 @@ class MB_Editor {
 		this.lastProjectFolder = 'Examples'; // where the file picker opens
 		this.lastLibraryFolder = 'Libraries'; // and where it opens for a library
 		this.runningChunks = new Map(); // used for block highlighting
-		this.stoppingHighlights = new Map(); // block -> timer that unhighlights it
+		this.stoppingHighlights = new Map(); // block -> steps until its highlight goes
 		this.resultBubbles = new Map(); // block -> the bubble showing its value
 		this.blockForResultImage = null; // the script to save a picture of when its result arrives
 		this.chunkErrorListeners = []; // called with each decoded board error
@@ -39,6 +39,9 @@ class MB_Editor {
 		this.paletteY = 0; // where the next block goes while the palette is being filled
 		this.undoStack = [];
 		this.redoStack = [];
+		// Libraries loaded only to serve another, by name. The project text does not
+		// record them, so they are marked again whenever the project is rebuilt from it.
+		this.implementationLibs = new Set();
 		this.watchProjectVariables();
 		this.blockSize = 125; // a fresh profile draws at GP's default block size
 		this.autosave = (typeof MB_Autosave === 'function') ? new MB_Autosave(this) : null;
@@ -105,6 +108,15 @@ class MB_Editor {
 		if (world.keyboardHandler) world.keyboardHandler.focus = function () {
 			if (!((typeof GP === 'object') && GP.delegateKeyboardEvents)) HTMLTextAreaElement.prototype.focus.call(this);
 		};
+
+		// The keyboard textarea keeps the focus after an edit ends, which on a touch screen keeps
+		// the soft keyboard up. A touch that ends with nothing being edited lets the keyboard go.
+		if (world.keyboardHandler) world.worldCanvas.addEventListener('touchend', () => {
+			if (!world.cursor && (document.activeElement === world.keyboardHandler)) world.keyboardHandler.blur();
+		});
+		// A chrome menu closes on a click outside it, and morphic's touchstart prevents
+		// that click, so a touch on the canvas closes the menu itself.
+		world.worldCanvas.addEventListener('touchstart', () => { if (typeof Menus !== 'undefined') Menus.close(); });
 
 		// morphic takes a Cmd-click as a right click; the click event after it must not close its menu.
 		world.worldCanvas.addEventListener('click', (event) => {
@@ -194,6 +206,9 @@ class MB_Editor {
 
 		// Start on Control, the category shown whenever no library is selected.
 		this.selectCategory('cat;Control');
+
+		// Read the version file and set MB_connection.isPilot.
+		MB_connection.readVersionFile();
 		return this;
 	}
 
@@ -323,6 +338,15 @@ class MB_Editor {
 		let allScripts = this.scriptsPane().children.slice();
 		allScripts.forEach((m) => { m.destroy(); });
 		this.removeResultBubbles(); // they sit on the world, not in the pane
+	}
+
+	scrollScriptsToTopLeft() {
+		// Before a project's scripts are added: they are placed from the pane's
+		// top-left, so the pane must be back at the frame's top-left to show them.
+		const frame = this.scriptsFrame, pane = this.scriptsPane();
+		pane.setPosition(frame.topLeft());
+		pane.adjustBounds();
+		frame.adjustScrollBars();
 	}
 
 	addBlockToScriptsAt(b, x, y) {
@@ -565,7 +589,8 @@ class MB_Editor {
 			const title = this.projectName.replace(/\.ubp$/, '');
 			code = "projectName '" + fixEmbeddedQuotes(title) + "'\n\n" + code;
 		}
-		return this.urlPrefix(pageURL) + '?project=' + MB_ScriptExchange.urlEncode(code);
+		// In the fragment, which the browser does not send, so the server cannot refuse a large project.
+		return this.urlPrefix(pageURL) + '#project=' + MB_ScriptExchange.urlEncode(code);
 	}
 
 	urlPrefix(pageURL) {
@@ -1028,7 +1053,7 @@ class MB_Editor {
 				this.paletteY += 20 / ZOOM;
 			} else if ('advanced' == op) {
 				if (!this.devMode()) return; // the rest is for developer mode
-				this.addPaletteLabel('Advanced:');
+				this.addPaletteLabel(localized('Advanced:'));
 			} else if (this.showHiddenBlocks() || !op.startsWith('_')) {
 				let spec = MB_Specs.specArrayForProjectSpec(this.project.blockSpecs.get(op))
 					|| MB_Specs.specArrayForSelector(op);
@@ -1098,7 +1123,7 @@ class MB_Editor {
 		if (!this.devMode()) return;
 		let specs = MB_Specs.specsForCategory(cat + '-Advanced');
 		if (specs.length == 0) return;
-		this.addPaletteLabel('Advanced:');
+		this.addPaletteLabel(localized('Advanced:'));
 		this.addBlocksForSpecs(specs, cat.substring(4));
 	}
 
@@ -1270,19 +1295,28 @@ class MB_Editor {
 			return; // unknown chunk
 		}
 
-		// A script that stops keeps its highlight for half a second, so one that
+		// A script that stops keeps its highlight for two steps, so one that
 		// runs again at once does not flicker.
-		clearTimeout(this.stoppingHighlights.get(runningBlock));
 		this.stoppingHighlights.delete(runningBlock);
 		if (isRunning) {
 			if (!runningBlock.getHighlight()) runningBlock.addHighlight();
 			this.runningChunks.set(runningBlock, chunkID);
 		} else {
 			this.runningChunks.delete(runningBlock);
-			this.stoppingHighlights.set(runningBlock, setTimeout(() => {
-				this.stoppingHighlights.delete(runningBlock);
-				runningBlock.removeHighlight();
-			}, 500));
+			this.stoppingHighlights.set(runningBlock, 2);
+		}
+	}
+
+	updateStopping() {
+		// Called four times a second, with step. A stopped script's highlight goes
+		// when its count of steps runs out.
+		for (const [block, count] of this.stoppingHighlights) {
+			if (count > 1) {
+				this.stoppingHighlights.set(block, count - 1);
+			} else {
+				this.stoppingHighlights.delete(block);
+				block.removeHighlight();
+			}
 		}
 	}
 
@@ -1324,6 +1358,17 @@ class MB_Editor {
 		} catch (e) {
 			this.reportError(e);
 		}
+	}
+
+	logUsage() {
+		// Ask microblocks.fun for the latest version number, once, so it can count this start.
+		// The answer is not read and a failure is not reported.
+		// J and K (Chromebook) tell these starts from the GP IDE's B and C.
+		// The random number only keeps a cache from answering.
+		const letter = /CrOS/.test(navigator.userAgent) ? 'K' : 'J';
+		const stamp = 100000 + Math.floor(Math.random() * 900000);
+		fetch('https://microblocks.fun/downloads/latest/VERSION.txt?' + letter + '=' + stamp,
+			{ mode: 'no-cors', cache: 'no-store' }).catch(() => {});
 	}
 
 	sendTransferPercent() {
@@ -1422,13 +1467,17 @@ class MB_Editor {
 		}
 	}
 
-	exportLibrary(libName) {
+	async exportLibrary(libName) {
 		// A library's own source in a file named after it.
 
 		this.endOpenEdit();
 		let lib = this.project.libraryNamed(libName);
 		if (!lib) return;
-		this.saveTextAsFile(lib.codeString(this.project), lib.moduleName + '.ubl');
+		try {
+			await this.saveFileWithDialog(lib.codeString(this.project), lib.moduleName + '.ubl', 'library', 'text/plain');
+		} catch (e) {
+			this.reportError(e); // e.g. a folder the browser may not write to
+		}
 	}
 
 	showLibraryInfo(libName, forEditing = this.devMode()) {
@@ -1451,6 +1500,7 @@ class MB_Editor {
 		}
 		const lib = new MB_Module(libName);
 		this.project.addLibrary(lib);
+		this.implementationLibs.delete(libName);
 		this.updateLibraryList();
 		this.selectLibrary(libName);
 		return lib;
@@ -1496,15 +1546,20 @@ class MB_Editor {
 
 		const url = await this.prompt(localized('Library URL?'), 'https://');
 		if (!url) return;
-		if (!(url.endsWith('.ubl') || url.endsWith('.ubp')) || (url.lastIndexOf('/') < 10)) {
+		const path = url.split(/[?#]/)[0]; // a query or a line anchor does not change the file
+		if (!(path.endsWith('.ubl') || path.endsWith('.ubp')) || (path.lastIndexOf('/') < 10)) {
 			this.inform(localized('Invalid URL'));
 			return;
 		}
 		IDE.spinner.show('Fetching...');
-		if (!(await this.importLibraryFromUrl(url))) return;
-		if (picker) picker.removeFromOwner(); // can be removed when the DOM window is finalized
-		await this.withBoardTurn(() => this.codeManager.saveAllChunksAfterLoad()); // a connected board takes the new chunks
-		IDE.spinner.hide();
+		try {
+			// A fetch that fails shows its message and answers at once, so the spinner goes as the message appears.
+			if (!(await this.importLibraryFromUrl(url))) return;
+			if (picker) picker.removeFromOwner(); // can be removed when the DOM window is finalized
+			await this.withBoardTurn(() => this.codeManager.saveAllChunksAfterLoad()); // a connected board takes the new chunks
+		} finally {
+			IDE.spinner.hide();
+		}
 		return url;
 	}
 
@@ -1517,7 +1572,7 @@ class MB_Editor {
 		};
 		let response = null, text = null;
 		try {
-			response = await fetch(MB_Editor.codebergFileURL(fullUrl) || fullUrl);
+			response = await fetch(MB_Editor.repositoryFileURL(fullUrl) || fullUrl);
 			if (response.ok) text = await response.text();
 		} catch (e) {
 			// A host that is down and one whose answer the browser will not let a page
@@ -1531,13 +1586,34 @@ class MB_Editor {
 		return null !== (await this.importLibraryFromString(text, fullUrl));
 	}
 
+	static repositoryFileURL(fullUrl) {
+		// The address a web page can read the file of a Codeberg or GitHub file link from, or null if it is neither.
+
+		return MB_Editor.codebergFileURL(fullUrl) || MB_Editor.githubFileURL(fullUrl);
+	}
+
+	static githubFileURL(fullUrl) {
+		// The raw address of a GitHub file link, or null if it is not one:
+		// github.com/OWNER/REPO/{blob|raw}/REF/PATH becomes raw.githubusercontent.com/OWNER/REPO/REF/PATH
+		// REF may hold slashes (refs/heads/main), so REF/PATH is passed on whole.
+
+		const prefix = ['https://github.com/', 'http://github.com/'].find((p) => fullUrl.startsWith(p));
+		if (!prefix) return null;
+		const parts = fullUrl.slice(prefix.length).split(/[?#]/)[0].split('/');
+		if (parts.length < 5) return null;
+		const [owner, repo, route] = parts;
+		if (!['blob', 'raw'].includes(route)) return null;
+		if (!parts[parts.length - 1]) return null; // a folder, not a file
+		return `https://raw.githubusercontent.com/${owner}/${repo}/${parts.slice(3).join('/')}`;
+	}
+
 	static codebergFileURL(fullUrl) {
 		// The API address of a Codeberg file link, or null if it is not one:
 		// OWNER/REPO/{src|raw}/{branch|commit|tag}/REF/PATH becomes api/v1/repos/OWNER/REPO/raw/PATH?ref=REF
 
 		const prefix = ['https://codeberg.org/', 'http://codeberg.org/'].find((p) => fullUrl.startsWith(p));
 		if (!prefix) return null;
-		const parts = fullUrl.slice(prefix.length).split('?')[0].split('/');
+		const parts = fullUrl.slice(prefix.length).split(/[?#]/)[0].split('/');
 		if (parts.length < 6) return null;
 		const [owner, repo, route, refKind, ref] = parts;
 		if (!['src', 'raw'].includes(route)) return null;
@@ -1590,6 +1666,9 @@ class MB_Editor {
 		}
 		if (asImplementation && (!replacing || replacing.isImplementationLib())) {
 			this.project.libraryNamed(moduleName).beImplementation();
+			this.implementationLibs.add(moduleName);
+		} else {
+			this.implementationLibs.delete(moduleName); // a library of its own now
 		}
 		// A library replacing one of its own name keeps the dependencies the
 		// project already resolved for it; a new one needs them brought in.
@@ -2345,11 +2424,12 @@ class MB_Editor {
 	}
 
 	async restoreUndoState(source) {
-		// Undo and redo share this path. Each hands over the code string it wants
-		// shown and the project is rebuilt from it, rather than mutated in place.
+		// Undo, redo and a language change share this path. Each hands over the code
+		// string it wants shown, and the project reloads from it in place, so the code
+		// manager and its compiler keep looking at the project the user sees.
 		this.saveNeeded = false;
-		this.project = new MB_Project();
-		if (source != null) this.project.loadFromString(source);
+		this.project.loadFromString(source ?? ''); // nothing left to undo leaves an empty project
+		this.markImplementationLibs();
 		this.watchProjectVariables();
 		this.removeAllScripts();
 		for (const [x, y, script] of this.project.main.scripts) {
@@ -2357,9 +2437,21 @@ class MB_Editor {
 		}
 		this.project.main.assignScriptIds();
 		this.updatePalette(); // the restored project may declare other variables and blocks
-		this.codeManager.project = this.project;
 		this.codeManager.recompileNeeded();
 		await this.codeManager.syncScripts();
+	}
+
+	markImplementationLibs() {
+		// Mark each listed library that another one in the project still depends on as
+		// an implementation. A name stays after its library is removed, so undoing the
+		// removal hides it again.
+		const served = new Set();
+		for (const lib of this.project.libraries.values()) {
+			for (const dep of lib.dependencyNames()) if (dep.startsWith('_')) served.add(dep.slice(1));
+		}
+		for (const libName of this.implementationLibs) {
+			if (served.has(libName)) this.project.libraryNamed(libName)?.beImplementation();
+		}
 	}
 
 	cancelScriptEdit() {
@@ -2444,7 +2536,8 @@ class MB_Editor {
 				}
 			}
 			for (const part of parts.reverse()) {
-				if (part instanceof SyntaxElementMorph) part.fixLayout();
+				// a prototype's row is laid out only from below, after its inputs have grown
+				if ((part instanceof SyntaxElementMorph) || (part instanceof BlockSectionDefinitionMorph)) part.fixLayout();
 			}
 		} finally {
 			SyntaxElementMorph.prototype.fixesParentLayout = true;
@@ -2500,9 +2593,15 @@ class MB_Editor {
 		world.zoom(Math.max(Math.min(percent, 250), 50) / 100);
 		if ((ZOOM !== oldZoom) && this.scripts) this.relayoutBlocks();
 		if (ZOOM !== oldZoom) {
-			// An open picker was sized at the old zoom.
+			// An open file or colour picker was sized at the old zoom.
 			const picker = (typeof MB_FilePicker !== 'undefined') && MB_FilePicker.findOpen(world);
 			if (picker) picker.removeFromOwner();
+			const colorPicker = detect(world.children, (m) => m instanceof ColorSlotPickerMorph);
+			if (colorPicker) {
+				// an edit in one of its boxes would go on taking keys
+				if (world.cursor && colorPicker.allChildren().includes(world.cursor.target)) world.stopEditing();
+				colorPicker.destroy();
+			}
 		}
 		// A wheel notch scrolls 120 screen pixels, as in GP; morphic scrolls in scene units.
 		// Both settings objects: the first touch event swaps MorphicPreferences to the second.
@@ -2527,6 +2626,7 @@ class MB_Editor {
 			this.blockSize = percent;
 		}
 		await this.codeManager.syncScripts();
+		IDE.recreateScriptControls();
 	}
 
 	zoomIn() {
@@ -2627,6 +2727,7 @@ class MB_Editor {
 		this.projectName = null;
 		MB_connection.setCodeManager(this.codeManager);
 		this.removeAllScripts();
+		this.scrollScriptsToTopLeft();
 		this.updateProjectProperties();
 
 		// Replacing the project erases what the board still holds. Answered rather
@@ -2935,7 +3036,7 @@ class MB_Editor {
 
 	openVMFolder() {
 		// The server's folder of VM builds, the pilot one when the IDE is a pilot.
-		window.open('https://microblocks.fun/downloads/' + (MB_Firmware.isPilot() ? 'pilot' : 'latest') + '/vm/', '_blank');
+		window.open('https://microblocks.fun/downloads/' + (MB_connection.isPilot ? 'pilot' : 'latest') + '/vm/', '_blank');
 	}
 
 	async toggleBLE() {
@@ -3002,9 +3103,14 @@ class MB_Editor {
 			// adds a step for undo to stop at. A dropped file passes false and skips it.
 			const cleared = clearFirst ? MB_editor.clearProject() : null;
 			// Without clearProject the old scripts stay on screen, and the next save keeps them.
-			if (!clearFirst) MB_editor.removeAllScripts();
+			if (!clearFirst) {
+				MB_editor.removeAllScripts();
+				MB_editor.scrollScriptsToTopLeft();
+				if (MB_editor.autosave) MB_editor.autosave.replaced(); // as clearProject does
+			}
 			MB_editor.saveNeeded = false; // don't save scripts while project is loading, as GP does
 			MB_editor.project = project;
+			MB_editor.implementationLibs.clear(); // an opened project's libraries are all its own
 			MB_editor.watchProjectVariables();
 			MB_editor.project.main.scripts.forEach( (entry) => {
 				let x = entry[0], y = entry[1], script = entry[2];
@@ -3160,8 +3266,8 @@ class MB_Editor {
 		try { fileName = decodeURIComponent(fileName); } catch (e) { /* not encoded: keep it as it is */ }
 		let data;
 		try {
-			// A web page cannot read a Codeberg file page, but can read its API address.
-			const response = await fetch(MB_Editor.codebergFileURL(path) || address);
+			// A web page cannot read a Codeberg or GitHub file page, but can read the file's own address.
+			const response = await fetch(MB_Editor.repositoryFileURL(path) || address);
 			if (!response.ok) throw new Error(response.status + ' ' + response.statusText);
 			data = MB_Editor.isTextFile(fileName)
 				? await response.text() : new Uint8Array(await response.arrayBuffer());
@@ -3350,10 +3456,12 @@ class MB_Editor {
 		// so the blocks are built once this project is the editor's.
 		this.project = new MB_Project();
 		this.project.loadFromString(project.codeString());
-		// The text does not record which libraries were loaded as implementations.
+		// The decompiled project marks the implementation libraries; its text does not.
+		this.implementationLibs.clear();
 		for (const lib of project.libraries.values()) {
-			if (lib.isImplementationLib()) this.project.libraryNamed(lib.moduleName).beImplementation();
+			if (lib.isImplementationLib()) this.implementationLibs.add(lib.moduleName);
 		}
+		this.markImplementationLibs();
 		this.watchProjectVariables();
 		this.removeAllScripts();
 		this.project.main.scripts.forEach(
@@ -3529,10 +3637,7 @@ class MB_Editor {
 		// Called on disconnect. Everything the board put on the screen goes with
 		// it, bubbles included -- GP clears them together too (:2717).
 		this.removeResultBubbles();
-		for (const [block, timer] of this.stoppingHighlights) {
-			clearTimeout(timer);
-			block.removeHighlight();
-		}
+		for (const block of this.stoppingHighlights.keys()) block.removeHighlight();
 		this.stoppingHighlights = new Map();
 		for (const block of this.runningChunks.keys()) block.removeHighlight();
 		this.runningChunks = new Map();

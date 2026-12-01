@@ -26,6 +26,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4220';
    await page.screenshot({path:`/tmp/cocube-mb3-${locale}-${width}.png`});
    // Real LED image dropdown, then a canvas touch. Morphic prevents a synthetic click.
    await page.evaluate(()=>{
+    MB_editor.selectLibrary('LED Display');
     const slot=MB_editor.palette.allChildren().find(m=>m instanceof InputSlotMorph&&m.choices==='led_imageMenu');
     if(!slot)throw new Error('LED image dropdown missing');
     slot.dropDownMenu();

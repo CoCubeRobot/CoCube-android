@@ -51,24 +51,24 @@ const base = process.env.COCUBE_TEST_URL || 'http://127.0.0.1:4242';
   await page.waitForFunction(()=>MB_editor.project.libraryNamed('CoCube Module').functions.some(f=>f.functionName==='upstream touch library'));
   assert.equal(await page.evaluate(()=>MB_editor.project.main.functions.some(f=>f.functionName==='upstream touch library')),false);
   // Replacing a saved-in-progress project must remove its old recovery record.
-  await page.evaluate(async()=>{MB_editor.updateProject();MB_editor.unsavedEdits=true;await MB_editor.autosave.writeNow();});
+  await page.evaluate(async()=>{MB_editor.addBlockToScriptsAt(MB_Parser.blockFor(['waitMillis',111]),100,100);MB_editor.updateProject();MB_editor.unsavedEdits=true;await MB_editor.autosave.writeNow();});
   assert(await page.evaluate(()=>MB_editor.autosave.writes>0));
   await page.evaluate(()=>{void MB_editor.newProject();});
-  await page.locator('win-.confirm .window__buttons button').filter({hasText:/^Yes$/}).tap();
+  await page.locator('win-:is(.confirm,.--confirm) .window__buttons button').filter({hasText:/^Yes$/}).tap();
   await page.waitForFunction(()=>MB_editor.project.main.scripts.length===0&&!!MB_editor.project.libraryNamed('CoCube Module'));
   await page.reload();await page.waitForFunction(()=>window.CoCubeMB3Ready);
-  assert.equal(await page.locator('win-.confirm').count(),0);
+  assert.equal(await page.locator('win-:is(.confirm,.--confirm)').count(),0);
   assert.equal(await page.evaluate(()=>MB_editor.project.main.scripts.length),0);
   await page.evaluate(async()=>{
    MB_editor.addBlockToScriptsAt(MB_Parser.blockFor(['waitMillis',111]),100,100);
    MB_editor.updateProject();MB_editor.unsavedEdits=true;await MB_editor.autosave.writeNow();
    void MB_editor.openProjectFromString('GP Scripts\nscript 100 100 {waitMillis 222}\n','upstream-open.ubp');
   });
-  await page.locator('win-.confirm .window__buttons button').filter({hasText:/^Yes$/}).tap();
+  await page.locator('win-:is(.confirm,.--confirm) .window__buttons button').filter({hasText:/^Yes$/}).tap();
   await page.waitForFunction(()=>MB_editor.projectName==='upstream-open.ubp');
   assert.equal(await page.evaluate(()=>MB_editor.scripts.children.find(b=>b instanceof BlockMorph&&b.selector==='waitMillis').inputs()[0].evaluate()),222);
   await page.reload();await page.waitForFunction(()=>window.CoCubeMB3Ready);
-  assert.equal(await page.locator('win-.confirm').count(),0);
+  assert.equal(await page.locator('win-:is(.confirm,.--confirm)').count(),0);
   assert.deepEqual(errors,[]);
   console.log('PASS updated library resources/index, clipboard tab order, custom colour rebuild/roundtrip, touch definition-to-library drop and no stale autosave after New/Open');
  } finally {await browser.close();}

@@ -1509,6 +1509,10 @@ msgstr ""
 msgid "display character _"
 msgstr ""
 
+#. 5x5 LED Display library block
+msgid "display number (0-99) _"
+msgstr ""
+
 #. Image name for the "display image" block
 msgid "heart"
 msgstr ""
@@ -7101,6 +7105,18 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
+#. In MicroBlocks IDE project save
+msgid "Untitled"
+msgstr ""
+
+#. In MicroBlocks IDE project open
+msgid "Open from URL"
+msgstr ""
+
+#. In MicroBlocks IDE project open
+msgid "URL?"
+msgstr ""
+
 #. In MicroBlocks IDE connection menu
 msgid "Connect"
 msgstr ""
@@ -7203,6 +7219,18 @@ msgstr ""
 msgid "The board is not responding."
 msgstr ""
 
+#. MicroBlocks IDE error message.
+msgid "Installing firmware on this board needs WebUSB, which only Chrome and Edge support. You can still program the board from this browser once it has MicroBlocks firmware."
+msgstr ""
+
+#. MicroBlocks IDE error message.
+msgid "Could not open serial port"
+msgstr ""
+
+#. MicroBlocks IDE error message.
+msgid "Close any other program or browser tab using the board, then try again."
+msgstr ""
+
 #. MicroBlocks IDE information
 msgid "Try to Install MicroBlocks on the board?"
 msgstr ""
@@ -7237,6 +7265,10 @@ msgstr ""
 
 #. Confirmation window
 msgid "Discard current project?"
+msgstr ""
+
+#. Confirmation window
+msgid "Restore unsaved work?"
 msgstr ""
 
 #. Scripting area right-click context menu
@@ -7284,6 +7316,10 @@ msgid "paste script from clipboard"
 msgstr ""
 
 #. Scripting area right-click context menu
+msgid "paste all scripts from clipboard"
+msgstr ""
+
+#. Scripting area right-click context menu
 msgid "save a picture of all visible scripts"
 msgstr ""
 
@@ -7308,6 +7344,10 @@ msgid "printable (200%)"
 msgstr ""
 
 #. Block selection right-click context menu
+msgid "copy selection"
+msgstr ""
+
+#. Block selection right-click context menu
 msgid "duplicate selection"
 msgstr ""
 
@@ -7317,6 +7357,18 @@ msgstr ""
 
 #. Block selection right-click context menu
 msgid "delete selection"
+msgstr ""
+
+#. Block selection right-click context menu
+msgid "run selected"
+msgstr ""
+
+#. Block selection right-click context menu
+msgid "stop selected"
+msgstr ""
+
+#. Block selection right-click context menu
+msgid "toggle selected"
 msgstr ""
 
 #. Settings menu option
@@ -7460,7 +7512,19 @@ msgid "Firmware Installed"
 msgstr ""
 
 #. MicroBlocks IDE information
+msgid "Installing firmware on this board is not supported yet in this version of MicroBlocks"
+msgstr ""
+
+#. MicroBlocks IDE information
 msgid "Reconnect to the board by clicking the \"Connect\" button."
+msgstr ""
+
+#. MicroBlocks IDE information. Firmware install
+msgid "When the NeoPixels turn off"
+msgstr ""
+
+#. MicroBlocks IDE information
+msgid "reconnect to the board by clicking the \"Connect\" button."
 msgstr ""
 
 #. MicroBlocks IDE information
@@ -7642,6 +7706,10 @@ msgstr ""
 
 #. Block right-click context menu
 msgid "find uses of this block"
+msgstr ""
+
+#. MicroBlocks IDE 'find uses of this block' message.
+msgid "This block is not being used in this project"
 msgstr ""
 
 #. Block right-click context menu tooltip
@@ -7882,6 +7950,165 @@ msgstr ""
 
 #. Window title
 msgid "Confirm"
+msgstr ""
+
+#. IDE confirmation message; opening serial port for firmware update
+msgid "Open port?"
+msgstr ""
+
+#. Load Library window shortcut option
+msgid "Libraries"
+msgstr ""
+
+#. Load library window title
+msgid "Load Library"
+msgstr ""
+
+#. In Load Library and Open Project windows
+msgid "Locations"
+msgstr ""
+
+#. Load project window title. Obsolete in MicroBlocks v3.0.0
+msgid "Load Project"
+msgstr ""
+
+#. Open project window title.
+msgid "Open Project"
+msgstr ""
+
+#. In Library Information window
+msgid "Library Name"
+msgstr ""
+
+#. In Library Information window
+msgid "Description"
+msgstr ""
+
+#. In Library Information window
+msgid "Author"
+msgstr ""
+
+#. In Library Information window
+msgid "Version"
+msgstr ""
+
+#. In Library Information window
+msgid "Dependencies"
+msgstr ""
+
+#. In Library Information window
+msgid "Category"
+msgstr ""
+
+#. In Library Information window. Button label
+msgid "Add"
+msgstr ""
+
+#. In Library Information window. Button label
+msgid "Remove"
+msgstr ""
+
+#. MicroBlocks IDE information
+msgid "MicroBlocks hit an error, so the last thing it was doing may not have finished. Your project is still open: check that it looks right before you save it."
+msgstr ""
+
+#. MicroBlocks IDE error message.
+msgid "Program is too large to store on board."
+msgstr ""
+
+#. MicroBlocks IDE error message.
+msgid "This browser does not support WebBluetooth."
+msgstr ""
+
+#. MicroBlocks IDE information
+msgid "Blocks and functions of %1 that this library does not define:"
+msgstr ""
+
+#. MicroBlocks IDE information
+msgid "Blocks and functions of %1 that differ in this library:"
+msgstr ""
+
+#. MicroBlocks IDE error message.
+msgid "Could not read: "
+msgstr ""
+
+#. MicroBlocks IDE error message.
+msgid "No library found in: "
+msgstr ""
+
+#. MicroBlocks IDE information. Firmware install
+msgid "Press the reset button on the board twice before proceeding."
+msgstr ""
+
+#. MicroBlocks IDE information. Firmware install
+msgid "Press the reset button on the board twice before proceeding. The NeoPixels should turn green."
+msgstr ""
+
+#. MicroBlocks IDE error message.. Firmware install
+msgid "Could not find the firmware file %1."
+msgstr ""
+
+#. MicroBlocks IDE error message.. Firmware install
+msgid "Could not find firmware files at"
+msgstr ""
+
+#. MicroBlocks IDE information. Firmware install
+msgid "The firmware file will be saved to your downloads folder."
+msgstr ""
+
+#. MicroBlocks IDE information. End erasing flash
+msgid "Done"
+msgstr ""
+
+#. MicroBlocks IDE information. Module update
+msgid "%1 replaces %2"
+msgstr ""
+
+#. Library name
+msgid "Distance (HC-SR04)"
+msgstr ""
+
+#. Library name
+msgid "Sound Primitives"
+msgstr ""
+
+#. New library window title
+msgid "Library name?"
+msgstr ""
+
+#. Load library from URL window title
+msgid "Library URL?"
+msgstr ""
+
+#. Block variable rename window title
+msgid "Variable Name?"
+msgstr ""
+
+#. MicroBlocks IDE message
+msgid "Erasing Flash..."
+msgstr ""
+
+msgid "Input name"
+msgstr ""
+
+#. MicroBlocks IDE information message
+msgid "Error"
+msgstr ""
+
+#. Defined in filebrowser.js as a label. Appears in Load Project and Load Library windows
+msgid "Shortcuts"
+msgstr ""
+
+#. Defined in libraryinfo.js as a label
+msgid "None"
+msgstr ""
+
+#. Button in Load Library window
+msgid "New Library"
+msgstr ""
+
+#. MicroBlocks IDE. Script right-click context menu
+msgid "show call tree"
 msgstr ""
 
 #. Examples folder
@@ -9343,3 +9570,268 @@ msgstr ""
 #. Library name
 msgid "Planet X Support"
 msgstr ""
+
+#. PU Robot library name
+msgid "PU Robot"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;left eye"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;right eye"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;both eyes"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;joystick button"
+msgstr ""
+
+#. PU Robot menu option
+msgid "B1"
+msgstr ""
+
+#. PU Robot menu option
+msgid "B2"
+msgstr ""
+
+#. PU Robot menu option
+msgid "B3"
+msgstr ""
+
+#. PU Robot menu option
+msgid "B4"
+msgstr ""
+
+#. PU Robot menu option
+msgid "A"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;touch"
+msgstr ""
+
+#. PU Robot menu option
+msgid "cm"
+msgstr ""
+
+#. PU Robot menu option
+msgid "inch"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;all"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;left foot"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;left leg"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;right foot"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;right leg"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;head yaw"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;head pitch"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;forward"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;backward"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;side left"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;side right"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;turn left"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;turn right"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;greet"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;rest"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;explore"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;jump"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;kick"
+msgstr ""
+
+#. PU Robot menu option
+msgid "pu;dance"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot initialize"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot radio group _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot action _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot move _"
+msgstr ""
+
+#. PU Robot library block
+msgid "for _ steps speed _ (1-10)"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot stop"
+msgstr ""
+
+#. PU Robot library block
+msgid "in neutral pose _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot set _ servo to _ degrees"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot eyes left _ right _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot set _ brightness _ (0-100)%"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot ambience light _ color _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot clear ambience lights"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot distance in _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot body roll (degrees)"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot body pitch (degrees)"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot controller joystick _ (-100 to 100)"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot controller acceleration _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot _ received?"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot move to pose _ speed _ (1-10)"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot trim left foot _ left leg _ right foot _ right leg _ head yaw _ head pitch _"
+msgstr ""
+
+#. PU Robot library block
+msgid "PU robot calibration pose"
+msgstr ""
+
+#. PU Controller library name
+msgid "PU Controller"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller radio group _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller automatic send _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller get pressed button"
+msgstr ""
+
+#. PU Controller library block
+msgid "return index _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller joystick _ (-100 to 100)"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller _ pressed?"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller acceleration _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller send joystick _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller send acceleration _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller send button _"
+msgstr ""
+
+#. PU Controller library block
+msgid "PU controller send name _ value _"
+msgstr ""
+
+#. PU Controller library default value (puControllerSendValue)
+msgid "name"
+msgstr ""
+
