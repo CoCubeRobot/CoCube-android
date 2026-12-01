@@ -378,6 +378,8 @@ SOURCE-INFO.json
 TODO.md
 boardie/README
 boardie/boardie.js
+boardie/run_boardie.js
+boardie/run_boardie.wasm
 boardie/styles.css
 cocube-mb3.js
 emModule.js
@@ -423,6 +425,10 @@ esp32/partitions.bin
 esp32/partitions2MB.bin
 esp32/partitionsMicroBlocks.bin
 favicon.ico
+firmware/20261201/README.md
+firmware/20261201/manifest.json
+firmware/20261201/vm_cocube_all.bin
+firmware/20261201/vm_cocube_app0.bin
 gpSupport.js
 icons/Bunny192.png
 icons/Bunny512.png
@@ -501,6 +507,7 @@ precompiled/buildUniversalHex.js
 precompiled/package.json
 precompiled/uf2conv.py
 precompiled/updatePrecompiled.sh
+precompiled/vm_cocube.bin
 purejs.html
 styles/components/_app-preloader.css
 styles/components/_buttons.css

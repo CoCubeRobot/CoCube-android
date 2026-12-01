@@ -4,10 +4,10 @@
 
 - 编辑器：上游 `dev` 提交 `c8e7fb88b2c8d1760fa862e93a59427d71bb7404`，IDE `3.0.2-pilot`。
 - CoCube 库更新至 2.24，六个配套例程同步；外接模块/Sengo2 保留。
-- 保留已验证的 GP/Boardie 二进制（Boardie VM 411）；上游版本文件标注的 VM 427 不代表本轮更新了固件。
+- GP 运行时保留原版本；追加的固件更新已将经典 CoCube 与 Boardie 同步为 VM 427，CoCube-Assets 保持已验证的 1.0.9。
 - 全套网页测试：`npm run test:alpha:web`。自动构建、启动本地预览，运行 Node 测试和浏览器回归，输出 `artifacts/alpha-web-*/results.json` 及逐项日志、截图。
 - `mobile-gestures`/`touch` 是浏览器模拟触摸，`device`/`map-device` 使用模拟 WebSerial/WebBluetooth；都不会操作真机。AI 使用实际打包的 Boardie WASM 和本地模型。
-- 更新工具：`python3 scripts/update-mb3-upstream.py --revision <提交>`，再 `npm run build`。引擎/UI 文件哈希保存在 `SOURCE-INFO.json`，用于防止新旧快照混用。
+- 编辑器更新工具：`python3 scripts/update-mb3-upstream.py --revision <提交>`，再 `npm run build`。引擎/UI 文件哈希保存在 `SOURCE-INFO.json`，用于防止新旧快照混用。
 - 本轮清单和验证范围：[GOAL-ALPHA-WEB-20261201.md](GOAL-ALPHA-WEB-20261201.md)。
 
 ## 范围

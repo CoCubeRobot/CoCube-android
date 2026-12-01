@@ -28,11 +28,11 @@ for(const [image,count]of [[frame,90],[blank,45],[frame,90]])for(let i=0;i<count
    window.qaVM=document.createElement('iframe');qaVM.src='/boardie/vm.html';qaVM.style.cssText='position:fixed;width:240px;height:240px;right:0;bottom:0;pointer-events:none;opacity:0.01';document.body.append(qaVM);
    window.addEventListener('message',event=>{if(event.source===qaVM.contentWindow&&ArrayBuffer.isView(event.data))qaSerialRead.enqueue(new Uint8Array(event.data));});
   });
-  await page.waitForFunction(()=>qaVM.contentWindow.keys&&qaVM.contentWindow.J);
+  await page.waitForFunction(()=>qaVM.contentWindow.keys&&qaVM.contentWindow.Module._getScripts);
   // A serial board services input continuously. Boardie's display frame loop
   // processes only one message per frame; run that same WASM loop at 1ms
   // for this serial adapter so camera updates do not pile up behind 60Hz.
-  await page.evaluate(()=>qaVM.contentWindow.cb(0,1));
+  await page.evaluate(()=>qaVM.contentWindow.Module._emscripten_set_main_loop_timing(0,1));
   await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);window.qaConnected=true;};return MB_connection.connect('serial');});
   await page.waitForFunction(()=>window.qaConnected,null,{timeout:60000});
   console.log('Real WASM VM version',await page.evaluate(()=>MB_connection.vmVersion));

@@ -31,14 +31,14 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
   await page.goto(base);await page.waitForFunction(()=>window.CoCubeLearning&&getComputedStyle(document.querySelector('.app-preloader')).opacity==='0');
   if(nativeBoardie){
    await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);qaConnected=true;};GP.apiCall('board.connect',['Boardie']);});
-   await page.waitForFunction(()=>GP.boardie.iframe?.contentWindow.O);
+   await page.waitForFunction(()=>GP.boardie.iframe?.contentWindow.document.querySelector('#screen'));
    await page.evaluate(()=>qaVM=GP.boardie.iframe);
   }else{
   await page.evaluate(()=>{
    window.qaVM=document.createElement('iframe');qaVM.src='/boardie/vm.html';qaVM.style.cssText='position:fixed;width:240px;height:240px;right:0;bottom:0;pointer-events:none;opacity:0.01';document.body.append(qaVM);
    window.addEventListener('message',e=>{if(e.source===qaVM.contentWindow&&ArrayBuffer.isView(e.data))qaSerialRead.enqueue(new Uint8Array(e.data));});
   });
-  await page.waitForFunction(()=>qaVM.contentWindow.keys&&qaVM.contentWindow.J);await page.evaluate(()=>qaVM.contentWindow.cb(0,1));
+  await page.waitForFunction(()=>qaVM.contentWindow.keys&&qaVM.contentWindow.Module._getScripts);await page.evaluate(()=>qaVM.contentWindow.Module._emscripten_set_main_loop_timing(0,1));
   await page.evaluate(()=>{const fn=MB_connection.justConnected;MB_connection.justConnected=async function(){await fn.call(this);qaConnected=true;};return MB_connection.connect('serial');});
   }
   await page.waitForFunction(()=>window.qaConnected,null,{timeout:60000});

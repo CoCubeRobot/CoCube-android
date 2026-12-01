@@ -1,0 +1,56 @@
+{
+  "date": "20261201",
+  "vmVersion": 427,
+  "sourceCommit": "e42e07bf35ed0d3f51f8f4a0f3124ab47575a871",
+  "upstreamCommit": "c8e7fb88b2c8d1760fa862e93a59427d71bb7404",
+  "platform": "espressif32@7.1.3",
+  "arduinoESP32": "2.0.17",
+  "sensorVersion": "1.2.1",
+  "assetsVersion": "1.0.9",
+  "flashOffset": 0,
+  "allInOneSHA256": "f0dddd6eacb570fc5e49c1252151dd20289eb1ed7e9c94b3d5acbb423e28ff93",
+  "applicationSHA256": "30557fca9f6dfd40ba50703daefc7ee3f86abfdd06697753d30e99487273c36f",
+  "components": [
+    {
+      "offset": 4096,
+      "size": 15872,
+      "sha256": "055287d392bb0648ffa4eed623cda311bdbc67241b39ff01ebe675243f98077e",
+      "source": "esp32/bootloader_dio_40m.bin"
+    },
+    {
+      "offset": 32768,
+      "size": 3072,
+      "sha256": "5ef6d63dc9e80c3d8441f9b391281da00448c9a730e070b2bcf76452efc54be3",
+      "source": "esp32/partitionsMicroBlocks.bin"
+    },
+    {
+      "offset": 57344,
+      "size": 8192,
+      "sha256": "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0",
+      "source": "esp32/boot_app0.bin"
+    },
+    {
+      "offset": 65536,
+      "size": 1533168,
+      "sha256": "30557fca9f6dfd40ba50703daefc7ee3f86abfdd06697753d30e99487273c36f",
+      "source": ".pio/build/cocube/firmware.bin"
+    },
+    {
+      "offset": 1998848,
+      "size": 163840,
+      "sha256": "ac12f978d41cf640226ae4534ac3fbd1916e4c994ae59320fcf0eb31ac4c828e",
+      "source": ".pio/libdeps/cocube/CoCube-Assets/firmware/mbcode.bin"
+    },
+    {
+      "offset": 2162688,
+      "size": 1966080,
+      "sha256": "e30bc4373c5925788d40d1a41d202879255d408a0a5b643546f2276084fd0477",
+      "source": ".pio/libdeps/cocube/CoCube-Assets/firmware/littlefs.bin"
+    }
+  ],
+  "validation": "Official pio cocube build, ESP image validation and byte-for-byte merge/partition checks. No physical Flash validation.",
+  "boardie": {
+    "run_boardie.js": "81c6f3729eb51c276d29cf22c51486e998608afb2f77391aa0830a3bc4518d3d",
+    "run_boardie.wasm": "a51182c8c8380a11470572fc508c3b71a41315a49b32690bb7342c192c3cacc3"
+  }
+}

@@ -15,13 +15,13 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
  await page.goto(base);await page.waitForFunction(()=>window.CoCubeLearning);
  assert(await page.evaluate(()=>Menus.connection.items.some(i=>i.label==='open Boardie')),'Native simulator menu entry');
  await page.evaluate(()=>GP.apiCall('board.connect',['Boardie']));
- await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.O,null,{timeout:60000});
+ await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.document.querySelector('#screen'),null,{timeout:60000});
  const notice=page.locator('win-:is(.inform,.--inform)').filter({hasText:'Firmware version'});if(await notice.count())await notice.getByRole('button',{name:/^ok$/i}).tap();
  await page.evaluate(()=>{
   const store=MB_CodeManager.prototype.storeChunkOnBoard;MB_CodeManager.prototype.storeChunkOnBoard=async function(id,data,crc){const ok=await store.call(this,id,data,crc);if(!ok)console.log('STORE DEBUG',JSON.stringify({id,size:data.length,expected:crc,actual:this.lastCRC,full:this.codeStoreFull,running:this.savesInProgress}));return ok;};
   window.qaVM=GP.boardie.iframe;window.qaDisplayFrames=[];window.qaErrors=[];window.qaGraphs=[];window.qaClears=0;
   const w=qaVM.contentWindow,proto=w.CanvasRenderingContext2D.prototype,fill=proto.fillRect;let cells=0;
-  proto.fillRect=function(x,y,width,height){fill.call(this,x,y,width,height);if(this.canvas===w.O){if(width===height&&width>30&&width<60){if(++cells%25===0)qaDisplayFrames.push(w.O.toDataURL());}if(width===240&&height===240)qaClears++;}};
+  proto.fillRect=function(x,y,width,height){fill.call(this,x,y,width,height);if(this.canvas.width===240&&this.canvas.height===240){if(width===height&&width>30&&width<60){w.qaProgramCanvas=this.canvas;if(++cells%25===0)qaDisplayFrames.push(this.canvas.toDataURL());}if(width===240&&height===240)qaClears++;}};
   const handle=MB_connection.handleMessage;MB_connection.handleMessage=function(msg){if(msg[1]===19)qaErrors.push(this.errorString(msg[5]));if(msg[1]===20&&msg[2]===254)qaGraphs.push(this.returnedValue(msg));return handle.call(this,msg);};
  });
  async function add(kind,mode,object='cat'){
@@ -52,7 +52,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247',dir='artifacts/m
  async function run(ids){await page.evaluate(ids=>{qaDisplayFrames.length=0;qaGraphs.length=0;for(const id of ids)MB_editor.codeManager.runChunk(id);},ids);}
  async function stop(ids){await page.evaluate(ids=>{for(const id of ids)MB_editor.codeManager.stopRunningChunk(id);},ids);await page.waitForTimeout(100);}
  async function waitStopped(ids){await page.waitForFunction(ids=>ids.every(id=>{const b=MB_editor.codeManager.blockForChunkID(id);return !MB_editor.runningChunks.has(b)&&!b.getHighlight();}),ids);}
- async function screen(){return page.evaluate(()=>qaVM.contentWindow.O.toDataURL());}
+ async function screen(){return page.evaluate(()=>(qaVM.contentWindow.qaProgramCanvas||qaVM.contentWindow.document.querySelector('#screen')).toDataURL());}
  // The two actual display patterns and cleared screen are captured from VM output.
  for(const mode of ['hands','body','face','objects']){
   console.log('Executing examples',mode);

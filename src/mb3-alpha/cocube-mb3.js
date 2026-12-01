@@ -1,5 +1,14 @@
 // CoCube integration over the pinned upstream MicroBlocks 3.0 Alpha.
 // Keep selectors and device function bodies from the existing CoCube libraries.
+const coCubeOpenESPPort = MB_Firmware.openESPPort;
+MB_Firmware.openESPPort = async function (port) {
+    const opened = await coCubeOpenESPPort.call(this, port);
+    // A declined confirmation or empty chooser is cancellation. serialConnect
+    // already reports genuine open failures and marks openFailed itself. This
+    // flag also suppresses flashVM's redundant generic error on cancellation.
+    if (!opened && !port.openFailed) port.openFailed = true;
+    return opened;
+};
 window.initializeCoCubeMB3 = async function () {
     await MB_Files.initialize();
     installCoCubeMB3Windows();

@@ -33,7 +33,7 @@ try{
  }
  const jobs=[
   ['node',['--test',...readdirSync(resolve(root,'test')).filter(n=>n.endsWith('.test.mjs')).map(n=>'test/'+n)]],
-  ...['smoke','upstream','release-regression','mobile-gestures','touch','device','map-device','map','learning-ui','feedback-ui','cache','ai-examples-vm','ai-expanded','ai-feedback','camera-vm'].map(n=>[n,['test/browser/microblocks3-'+n+'.cjs']]),
+  ...['smoke','upstream','release-regression','mobile-gestures','touch','device','map-device','map','learning-ui','feedback-ui','cache','firmware','ai-examples-vm','ai-expanded','ai-feedback','camera-vm'].map(n=>[n,['test/browser/microblocks3-'+n+'.cjs']]),
   ['ai-native-boardie',['test/browser/microblocks3-ai-expanded.cjs'],{COCUBE_TEST_NATIVE_BOARDIE:'1'}]
  ];
  let next=0;

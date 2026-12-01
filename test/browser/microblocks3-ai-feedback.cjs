@@ -11,7 +11,7 @@ const base=process.env.COCUBE_TEST_URL||'http://127.0.0.1:4247';
   await page.addInitScript(()=>localStorage.setItem('user-prefs',JSON.stringify({locale:'zh-chs'})));
   await page.goto(base);await page.waitForFunction(()=>window.CoCubeLearning);
   await page.evaluate(()=>GP.apiCall('board.connect',['Boardie']));
-  await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.O,null,{timeout:60000});
+  await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.document.querySelector('#screen'),null,{timeout:60000});
   await page.evaluate(async()=>{
    await MB_connection.coCubeLearningConnection;window.qaReturns=[];window.qaErrors=[];window.qaBroadcasts=[];
    const handle=MB_connection.handleMessage;MB_connection.handleMessage=function(msg){

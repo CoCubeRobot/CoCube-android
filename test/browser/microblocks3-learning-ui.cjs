@@ -47,7 +47,7 @@ for(const [width,height,locale]of [[1280,800,'en'],[1024,768,'es'],[740,360,'zh-
  await page.locator('.learning-examples').tap();await page.touchscreen.tap(3,3);assert.equal(await page.locator('.learning-examples-window').count(),0);
 }
 // At the narrow viewport, the simulator yields to the learning panel but keeps its VM alive.
-await page.evaluate(()=>GP_openBoardie());await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.O,null,{timeout:60000});
+await page.evaluate(()=>GP_openBoardie());await page.waitForFunction(()=>MB_connection.connectedToBoard()&&GP.boardie.iframe?.contentWindow.document.querySelector('#screen'),null,{timeout:60000});
 assert.equal(await page.evaluate(()=>getComputedStyle(GP.boardie.element).visibility),'hidden');
 assert(await page.evaluate(async()=>{if(MB_connection.coCubeLearningConnection)await MB_connection.coCubeLearningConnection;return MB_connection.sendMsgSync('pingMsg');}),'Hidden simulator still processes the real VM protocol');
 await page.evaluate(()=>CoCubeLearning.panel.hideForCoding());assert.equal(await page.evaluate(()=>getComputedStyle(GP.boardie.element).visibility),'visible','Returning to code restores simulator');

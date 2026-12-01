@@ -61,6 +61,9 @@ def update(repo, revision):
             'localChanges': ['localhost HTTP allowed', 'CoCube integration and old purejs URL retained', 'CoCube Module and Sengo2 retained'],
             'engineFiles': engine_files,
             'scope': 'JS editor, UI, images, translations, CoCube 2.24 and six examples; GP/VM binaries unchanged'}
+    if previous.get('firmware'):
+        info['firmware'] = previous['firmware']
+        info['scope'] = 'JS editor and CoCube 2.24; CoCube and Boardie VM 427; GP runtime unchanged'
     write('SOURCE-INFO.json', (json.dumps(info, indent=2) + '\n').encode())
     print(json.dumps({'commit': commit, 'changed': changed}, indent=2))
 

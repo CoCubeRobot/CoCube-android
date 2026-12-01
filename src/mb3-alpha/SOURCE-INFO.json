@@ -55,5 +55,15 @@
     "ui/menus.js": "a21a8e2ad3c0774f390a7fc2430ac404da6b6671fa129e9276d6eacea6fefb94",
     "ui/windows.js": "706f16757621e4b6beb2235a68a2e3e7cf1a61f871769eabc34a6f8b7d2cd12f"
   },
-  "scope": "JS editor, UI, images, translations, CoCube 2.24 and six examples; GP/VM binaries unchanged"
+  "scope": "JS editor and CoCube 2.24; CoCube and Boardie VM 427; GP runtime unchanged",
+  "firmware": {
+    "vmVersion": 427,
+    "sourceCommit": "e42e07bf35ed0d3f51f8f4a0f3124ab47575a871",
+    "manifest": "firmware/20261201/manifest.json",
+    "allInOneSHA256": "f0dddd6eacb570fc5e49c1252151dd20289eb1ed7e9c94b3d5acbb423e28ff93",
+    "boardieSHA256": {
+      "run_boardie.js": "81c6f3729eb51c276d29cf22c51486e998608afb2f77391aa0830a3bc4518d3d",
+      "run_boardie.wasm": "a51182c8c8380a11470572fc508c3b71a41315a49b32690bb7342c192c3cacc3"
+    }
+  }
 }
